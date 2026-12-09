@@ -194,7 +194,7 @@ def choices(form, grad=False, quote=False):
 # ---------------------------------------------------------------- weddings booking
 # Proof shown next to the price. Add real items only; empty lists render nothing.
 REVIEWS = []  # e.g. dict(quote="…", name="Lerato & Tumi", event="Traditional wedding, Mahikeng", photo="/assets/…jpg")
-FILMS = []    # e.g. dict(src="/assets/films/…mp4", poster="/assets/…jpg", title="Ceremony film", place="Pretoria")
+FILMS = []    # e.g. dict(src="/assets/films/…mp4", poster="/assets/…jpg", title="Ceremony film", place="")  # place is optional; leave it empty to show no location
 FULL_GALLERY = ""  # link to one complete wedding gallery, e.g. "/gallery/?code=…"
 
 
@@ -306,7 +306,7 @@ def proof():
 def films():
     items = "".join(
         f'<figure class="w-film"><video src="{f["src"]}" poster="{f.get("poster", "")}" controls playsinline preload="none"></video>'
-        f'<figcaption><b>{html.escape(f["title"])}</b> · {html.escape(f["place"])}</figcaption></figure>' for f in FILMS)
+        f'<figcaption><b>{html.escape(f["title"])}</b>{" · " + html.escape(f["place"]) if f.get("place") else ""}</figcaption></figure>' for f in FILMS)
     return f"""<section class="s-bay" id="films">
   <div class="s-head s-rise"><div><span class="s-eyebrow">Films</span><h2 class="s-h2">Watch a <em>real day.</em></h2></div><p>The full ceremony film comes with every wedding.</p></div>
   <div class="s-wrap w-films">{items}</div>
