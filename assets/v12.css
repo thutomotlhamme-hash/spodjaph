@@ -644,3 +644,26 @@ a.s-tile:hover img { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(74,
   .w-list { gap: 6px; }
   .w-pkg label { padding: 26px 18px 20px; }
 }
+/* celebration / portrait type tiles with a photo */
+.w-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.w-type { position: relative; display: grid; border: 1px solid var(--mist); border-radius: 12px; overflow: hidden; background: var(--paper); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.w-type input { position: absolute; opacity: 0; inset: 0; }
+.w-type img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.w-type span { padding: 12px 14px; font: 600 17px/1.25 var(--sans); color: var(--graphite); }
+.w-type:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.w-type:has(input:checked) span::before { content: "✓ "; color: var(--accent); }
+.w-type:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 560px) { .w-types { grid-template-columns: 1fr 1fr; } .w-type span { font-size: 16px; } }
+/* bigger, easier forms on the pages that keep their own booking (graduation, brands) */
+.s-book .lane-form, .s-book #grad-form { font-size: 17px; }
+.s-book .lane-form .field > label, .s-book #grad-form .field > label, .s-book #grad-form label { font-size: 15px; font-weight: 600; color: var(--graphite); }
+.s-book .lane-form input:not([type="checkbox"]):not([type="radio"]), .s-book .lane-form select, .s-book .lane-form textarea,
+.s-book #grad-form input:not([type="checkbox"]):not([type="radio"]), .s-book #grad-form select, .s-book #grad-form textarea { font-size: 17px; min-height: 54px; }
+.s-book .lane-form .package-pick label b, .s-book #grad-form .package-pick label b { font-size: 19px; }
+.s-book .lane-form .package-pick label small, .s-book .lane-form .package-pick label em { font-size: 15px; color: var(--charcoal); }
+.s-book .lane-form .flow-tab { min-height: 48px; font-size: 16px; }
+.s-book .lane-form .check label, .s-book .lane-form .inline-checks label { font-size: 16px; }
+.s-book .lane-form .check { min-height: 48px; }
+.s-book .s-choice .btn, .s-book .s-choice .s-btn { min-height: 56px; font-size: 17px; font-weight: 600; }
+.s-book .s-choice-note, .s-book .helper { font-size: 15px; color: var(--charcoal); }
+#grad-form .time-btn { min-height: 52px; font-size: 16px; }

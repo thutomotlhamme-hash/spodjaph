@@ -118,12 +118,13 @@ test.describe('Book on WhatsApp: the second choice on every form', () => {
     expect(calls['spodja-create-enquiry']).toBeUndefined();
   });
 
-  test('Events: Lobola journey reaches WhatsApp with the Lobola package', async ({ page }) => {
+  test('Events: matric dance journey reaches WhatsApp with the package and travel', async ({ page }) => {
     await backend(page);
-    await page.goto('/events/?journey=lobola');
-    await expect(page.locator('input[name="client_type"]')).toHaveValue('lobola');
+    await page.goto('/events/?journey=matric-dance');
+    await expect(page.locator('input[name="client_type"]')).toHaveValue('matric-dance');
     await page.fill('[name="shoot_date"]', '2026-12-05');
-    await page.fill('[name="venue"]', 'Mahikeng');
+    await page.selectOption('[name="city"]', { label: 'Mahikeng / Mmabatho' });
+    await page.fill('[name="venue"]', 'Mmabatho Convention Centre');
     await page.fill('[name="contact_name"]', 'Kagiso Molefe');
     await page.fill('[name="contact_phone"]', '0711112222');
     // Incomplete (no start time / email): the browser blocks it and nothing is sent.
@@ -131,10 +132,19 @@ test.describe('Book on WhatsApp: the second choice on every form', () => {
     expect(await page.evaluate(() => window.__opened)).toHaveLength(0);
     await page.fill('[name="event_time"]', '11:00');
     await page.fill('[name="contact_email"]', 'kagiso@example.com');
+    await expect(page.locator('[data-total]')).toHaveText('R5,000'); // Show & Tell R3,500 + R1,500 closer to Mahikeng
     await page.getByRole('button', { name: 'Book on WhatsApp' }).click();
     const text = decodeURIComponent((await page.evaluate(() => window.__opened))[0] || '');
-    expect(text).toMatch(/Lobola/);
+    expect(text).toContain('Matric Dance shoot');
+    expect(text).toContain('Package: The Show & Tell · R3,500');
+    expect(text).toContain('Travel to Mahikeng / Mmabatho · R1,500');
     expect(text).toContain('Kagiso Molefe');
+  });
+
+  test('Events: lobola links now go to weddings', async ({ page }) => {
+    await backend(page);
+    await page.goto('/events/lobola/');
+    await expect(page).toHaveURL(/\/weddings\//);
   });
 });
 

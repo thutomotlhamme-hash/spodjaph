@@ -1,4 +1,4 @@
--- New wedding packages, add-ons and travel fees for the rebuilt /weddings/ page.
+-- New packages, add-ons and travel fees for the rebuilt /weddings/, /events/ and /portraits/ booking.
 -- NOT APPLIED. Run only when the new page goes live, in the same release.
 -- Additive: the old wedding offers stay as they are until switched off at the end.
 
@@ -34,3 +34,31 @@ on conflict (addon_key) do update set name = excluded.name, price_cents = exclud
 --      and travel on Celebration/Legacy are refused server-side, not only hidden by the page.
 -- Then switch the old wedding offers off:
 -- update spodja_offers set active = false where service_type = 'weddings' and offer_key not like '%-2027';
+
+-- Events: the three packages finally get offer keys, so events can be paid online.
+insert into spodja_offers (offer_key, service_type, name, price_cents, deposit_percent, metadata) values
+  ('event-lite-2027',     'events', 'The Lite Story',   180000, 50, '{"hours":1,"photos":30,"reel_seconds":15}'),
+  ('event-showtell-2027', 'events', 'The Show & Tell',  350000, 50, '{"hours":2,"photos":60,"reel_seconds":45}'),
+  ('event-stopper-2027',  'events', 'The Show Stopper', 650000, 50, '{"hours":4,"photos":120,"reel_seconds":60,"includes":["drone"]}')
+on conflict (offer_key) do update set name = excluded.name, price_cents = excluded.price_cents,
+  deposit_percent = excluded.deposit_percent, metadata = excluded.metadata, active = true, updated_at = now();
+
+insert into spodja_addons (addon_key, service_type, name, price_cents, metadata) values
+  ('event-extra-hour-1', 'events', 'Extra hour', 120000, '{}'),
+  ('event-extra-hour-2', 'events', 'Extra hour', 120000, '{}'),
+  ('event-extra-hour-3', 'events', 'Extra hour', 120000, '{}'),
+  ('event-extra-hour-4', 'events', 'Extra hour', 120000, '{}'),
+  ('event-drone', 'events', 'Drone', 230000, '{}'),
+  ('event-second-photographer', 'events', 'Second photographer', 250000, '{}'),
+  ('event-premium-book', 'events', 'Premium photo book', 239900, '{}'),
+  ('event-travel-500', 'events', 'Travel', 50000, '{}'),
+  ('event-travel-1000', 'events', 'Travel', 100000, '{}'),
+  ('event-travel-1500', 'events', 'Travel, closer to Mahikeng', 150000, '{}'),
+  -- Portraits keep their existing offers (portrait-bronze/silver/gold) and reel add-on; only travel is new.
+  ('portrait-travel-500', 'portraits', 'Travel', 50000, '{}'),
+  ('portrait-travel-1000', 'portraits', 'Travel', 100000, '{}'),
+  ('portrait-travel-1500', 'portraits', 'Travel, closer to Mahikeng', 150000, '{}')
+on conflict (addon_key) do update set name = excluded.name, price_cents = excluded.price_cents,
+  metadata = excluded.metadata, active = true, updated_at = now();
+-- Later: switch the old event offers off.
+-- update spodja_offers set active = false where service_type = 'events' and offer_key not like '%-2027';

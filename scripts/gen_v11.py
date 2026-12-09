@@ -203,36 +203,8 @@ def rand(cents):
     return ("−" if r < 0 else "") + "R" + f"{abs(r):,}"
 
 
-WEDDING_PACKAGES = [
-    dict(key="vow", name="The Vow", cents=745000, fit="A traditional day or a smaller wedding",
-         items=["6 hours", "300+ edited photos", "Full ceremony + speeches film", "Highlight reel"], includes=""),
-    dict(key="celebration", name="The Celebration", cents=1195000, fit="The full white wedding", badge="Recommended",
-         items=["10 hours", "500+ edited photos", "Full ceremony + speeches film", "Highlight reel", "Drone",
-                "Free travel in Gauteng and North West"], includes="drone"),
-    dict(key="legacy", name="The Legacy", cents=1895000, fit="Traditional day and white wedding",
-         items=["Both days: 4 + 10 hours", "800+ edited photos", "Ceremony film and reel for each day", "Drone on both days",
-                "Pre-wedding shoot", "Premium photo book", "Free travel in Gauteng and North West"], includes="drone prewed book"),
-    dict(key="custom", name="Build your own", cents=495000, fit="A lobola day, or your own mix",
-         items=["4 hours", "200+ edited photos", "Full ceremony film", "Highlight reel"], includes=""),
-]
-# (id, title, note, cents, addon key, only for packages)
-WEDDING_TOGGLES = [
-    ("photos-only", "Photos only", "No video: drops the ceremony film and reel", -150000, "wedding-photos-only", "custom"),
-    ("lobola", "Lobola negotiations", "The early-morning arrival, greetings and the celebration after", 150000, "wedding-lobola-negotiations", "custom vow legacy"),
-    ("drone", "Drone", "Aerial shots of the venue and the day", 230000, "wedding-drone", ""),
-    ("prewed", "Pre-wedding shoot", "Photos for your welcome board, prints and décor on the day", 150000, "wedding-prewedding-shoot", ""),
-    ("second", "Second photographer", "Two angles on every big moment", 250000, "wedding-second-photographer", ""),
-    ("film", "Highlight film, 3 to 5 minutes", "A cinematic story of the day, set to music", 250000, "wedding-highlight-film", ""),
-    ("book", "Premium photo book", "Printed and bound, delivered to your door", 239900, "wedding-premium-book", ""),
-]
-# Shown under a toggle once it is switched on.
-TOGGLE_NOTES = {
-    "lobola": '<label for="w-lobola-time"><b>What time do you need us there?</b> Lobola days often start early, so tell us when to arrive. '
-              'What we photograph inside the negotiation room is up to the families.</label>'
-              '<input id="w-lobola-time" name="event_time" type="time" data-lobola-time/>',
-}
 # Travel is free within about 60 km of Pretoria. Beyond that R5 per km for the round trip, rounded to R500;
-# anything closer to Mahikeng is a flat R1,500. Celebration and Legacy travel free. Distances are rough: check them.
+# anything closer to Mahikeng is a flat R1,500. Distances are rough: check them.
 TRAVEL = [
     ("Pretoria and Johannesburg: free", 0, ["Pretoria", "Centurion", "Midrand", "Johannesburg", "Sandton", "Randburg", "Roodepoort",
                                               "Kempton Park", "Germiston", "Boksburg", "Benoni", "Soshanguve", "Mabopane", "Ga-Rankuwa",
@@ -243,60 +215,174 @@ TRAVEL = [
                                             "Klerksdorp", "Orkney", "Stilfontein", "Vryburg", "Groot Marico"]),
 ]
 
+USB = dict(id="usb", title="Keepsake USB", note="All your photos and films in a gift box · worth R350", free=True)
+PRINTS = dict(id="prints", title="Prints", note="Framed prints, canvas or a welcome board", quote=True)
 
-def wedding_form():
-    cards = []
-    for i, p in enumerate(WEDDING_PACKAGES):
+BOOKINGS = {
+    "weddings": dict(
+        prefix="w", addon_prefix="wedding", deposit=25, default="celebration", step1="Pick your wedding", submit="Secure my date →",
+        promise="<b>Photos in 3 days. Film and reel in 7.</b> On every wedding.",
+        packages=[
+            dict(key="vow", offer="wedding-vow-2027", name="The Vow", cents=745000, fit="A traditional day or a smaller wedding",
+                 items=["6 hours", "300+ edited photos", "Full ceremony + speeches film", "Highlight reel"]),
+            dict(key="celebration", offer="wedding-celebration-2027", name="The Celebration", cents=1195000, fit="The full white wedding",
+                 badge="Recommended", includes="drone", free_travel=True,
+                 items=["10 hours", "500+ edited photos", "Full ceremony + speeches film", "Highlight reel", "Drone",
+                        "Free travel in Gauteng and North West"]),
+            dict(key="legacy", offer="wedding-legacy-2027", name="The Legacy", cents=1895000, fit="Traditional day and white wedding",
+                 includes="drone prewed book", free_travel=True,
+                 items=["Both days: 4 + 10 hours", "800+ edited photos", "Ceremony film and reel for each day", "Drone on both days",
+                        "Pre-wedding shoot", "Premium photo book", "Free travel in Gauteng and North West"]),
+            dict(key="custom", offer="wedding-custom-2027", name="Build your own", cents=495000, fit="A lobola day, or your own mix", own=True,
+                 items=["4 hours", "200+ edited photos", "Full ceremony film", "Highlight reel"]),
+        ],
+        hours=dict(cents=150000, max=4, key="wedding-extra-hour"),
+        toggles=[
+            dict(id="photos-only", title="Photos only", note="No video: drops the ceremony film and reel", cents=-150000, key="wedding-photos-only", only="custom"),
+            dict(id="lobola", title="Lobola negotiations", note="The early-morning arrival, greetings and the celebration after", cents=150000,
+                 key="wedding-lobola-negotiations", only="custom vow legacy",
+                 ask=dict(label="<b>What time do you need us there?</b> Lobola days often start early, so tell us when to arrive. "
+                                "What we photograph inside the negotiation room is up to the families.", type="time", name="event_time", suffix="arrive by")),
+            dict(id="drone", title="Drone", note="Aerial shots of the venue and the day", cents=230000, key="wedding-drone"),
+            dict(id="prewed", title="Pre-wedding shoot", note="Photos for your welcome board, prints and décor on the day", cents=150000, key="wedding-prewedding-shoot"),
+            dict(id="second", title="Second photographer", note="Two angles on every big moment", cents=250000, key="wedding-second-photographer"),
+            dict(id="film", title="Highlight film, 3 to 5 minutes", note="A cinematic story of the day, set to music", cents=250000, key="wedding-highlight-film"),
+            dict(id="book", title="Premium photo book", note="Printed and bound, delivered to your door", cents=239900, key="wedding-premium-book"),
+            dict(id="swap", title="Can't make a pre-wedding shoot?", note="Swap it for a R1,500 print credit", label="Swap", only="legacy", swaps="prewed",
+                 value="Swap pre-wedding shoot for R1,500 print credit"),
+            dict(PRINTS, title="Prints for the day", note="Welcome board, framed prints, signing board"),
+            USB,
+        ],
+        where="Venue", where_hint="Venue name, or the family home's area", date="Wedding date",
+        brief="Timing, the programme, family moments we must capture, venue rules.",
+    ),
+    "events": dict(
+        prefix="e", addon_prefix="event", deposit=50, default="showtell", step1="Pick your package", submit="Secure my date →",
+        types=[("matric-dance", "Matric dance", "matric-1.jpg"), ("birthday", "Birthday", "birthday-4.jpg"),
+               ("baby-shower", "Baby shower", "baby-shower-1.jpg"), ("celebration", "Another celebration", "_DSC2181.jpg")],
+        packages=[
+            dict(key="lite", offer="event-lite-2027", name="The Lite Story", cents=180000, fit="The key moments of a smaller celebration",
+                 items=["1 hour", "30 edited photos", "15-second reel"]),
+            dict(key="showtell", offer="event-showtell-2027", name="The Show & Tell", cents=350000, fit="Arrivals, people, details and the main moments",
+                 badge="Recommended", items=["2 hours", "60 edited photos", "45-second reel"]),
+            dict(key="stopper", offer="event-stopper-2027", name="The Show Stopper", cents=650000, fit="The whole event, start to finish",
+                 includes="drone", items=["4 hours", "120 edited photos", "60-second reel", "Drone"]),
+        ],
+        hours=dict(cents=120000, max=4, key="event-extra-hour"),
+        toggles=[
+            dict(id="drone", title="Drone", note="Aerial shots of the arrival and the venue", cents=230000, key="event-drone"),
+            dict(id="second", title="Second photographer", note="Two angles on every big moment", cents=250000, key="event-second-photographer"),
+            dict(id="book", title="Premium photo book", note="Printed and bound, delivered to your door", cents=239900, key="event-premium-book"),
+            PRINTS, USB,
+        ],
+        time=True, where="Venue", where_hint="Venue name or area", date="Event date",
+        brief="The programme, who must be in photos, the moments we must not miss.",
+    ),
+    "portraits": dict(
+        prefix="p", addon_prefix="portrait", deposit=50, default="silver", types_q="What kind of portrait?", step1="Pick your session", submit="Book my session →",
+        types=[("personal", "Personal", "portrait-room-1.jpg"), ("couples", "Couples", "portrait-room-5.jpg"),
+               ("professional", "Professional", "portrait-room-4.jpg")],
+        packages=[
+            dict(key="bronze", offer="portrait-bronze", name="Bronze", cents=150000, fit="A focused, polished session",
+                 items=["30 minutes", "10 edited photos", "1 look, 1 location"]),
+            dict(key="silver", offer="portrait-silver", name="Silver", cents=240000, fit="More time, looks and variety", badge="Recommended",
+                 includes="reel", items=["60 minutes", "15 edited photos", "Up to 2 looks", "15-second reel"]),
+            dict(key="gold", offer="portrait-gold", name="Gold", cents=380000, fit="The full portrait story",
+                 includes="reel", items=["90 minutes", "25 edited photos", "Up to 3 looks, 2 locations", "30-second reel"]),
+        ],
+        toggles=[
+            dict(id="reel", title="Short reel", note="A 15-second reel of your session", cents=35000, key="portrait-short-reel"),
+            dict(id="looks", title="Extra look", note="Another outfit or setup", quote=True),
+            PRINTS, USB,
+        ],
+        where="Location", where_hint="Studio, home, office or outdoor spot", date="Session date",
+        brief="What the photos are for, the look you want, anything we should know.",
+    ),
+}
+
+
+def booking_form(service):
+    c = BOOKINGS[service]
+    px = c["prefix"]
+    def card(p):
         badge = f'<span class="w-badge">{p["badge"]}</span>' if p.get("badge") else ""
-        lis = "".join(f"<li>{x}</li>" for x in p["items"])
-        price = ("from " if p["key"] == "custom" else "") + rand(p["cents"])
-        cards.append(
-            f'<div class="package-pick w-pkg{" w-pkg-own" if p["key"] == "custom" else ""}">'
-            f'<input id="w-{p["key"]}" name="package_pick" type="radio" value="{p["name"]} · {rand(p["cents"])}"'
-            f' data-offer-key="wedding-{p["key"]}-2027" data-price-cents="{p["cents"]}" data-pkg="{p["key"]}"'
-            f' data-includes="{p["includes"]}"{" checked" if p["key"] == "celebration" else ""}/>'
-            f'<label for="w-{p["key"]}">{badge}<b>{p["name"]}</b><small>{p["fit"]}</small>'
-            f'<strong>{price}</strong><ul class="w-list">{lis}</ul></label></div>')
-    toggles = []
-    for tid, title, note, cents, key, only in WEDDING_TOGGLES:
-        toggles.append(
-            f'<label class="w-toggle" data-toggle="{tid}"{f" data-only={chr(34)}{only}{chr(34)}" if only else ""}>'
-            f'<input type="checkbox" name="coverage_needs" value="{title} · {rand(cents)}"'
-            f' data-addon-key="{key}" data-addon-price-cents="{cents}"/>'
-            f'<span class="w-switch" aria-hidden="true"></span>'
-            f'<span class="w-toggle-text"><b>{title}</b><small>{note}</small></span>'
-            f'<span class="w-toggle-price" data-price-label>{("+" if cents > 0 else "") + rand(cents)}</span></label>'
-            + (f'<p class="w-reveal" data-reveal="{tid}">{TOGGLE_NOTES[tid]}</p>' if tid in TOGGLE_NOTES else ""))
-    hours = "".join(f'<input type="checkbox" hidden name="coverage_needs" value="Extra hour ({n})" data-addon-key="wedding-extra-hour-{n}"'
-                    f' data-addon-price-cents="150000" data-extra-hour/>' for n in range(1, 5))
+        lis = "".join(f"<li>{html.escape(x)}</li>" for x in p["items"])
+        price = ("from " if p.get("own") else "") + rand(p["cents"])
+        attrs = (f' data-offer-key="{p["offer"]}" data-price-cents="{p["cents"]}" data-pkg="{p["key"]}" data-includes="{p.get("includes", "")}"'
+                 + (' data-free-travel="1"' if p.get("free_travel") else "") + (' data-own="1"' if p.get("own") else "")
+                 + (" checked" if p["key"] == c["default"] else ""))
+        return (f'<div class="package-pick w-pkg{" w-pkg-own" if p.get("own") else ""}">'
+                f'<input id="{px}-{p["key"]}" name="package_pick" type="radio" value="{html.escape(p["name"])} · {rand(p["cents"])}"{attrs}/>'
+                f'<label for="{px}-{p["key"]}">{badge}<b>{html.escape(p["name"])}</b><small>{p["fit"]}</small>'
+                f'<strong>{price}</strong><ul class="w-list">{lis}</ul></label></div>')
+
+    def toggle(t):
+        only = f' data-only="{t["only"]}"' if t.get("only") else ""
+        swaps = f' data-swaps="{t["swaps"]}"' if t.get("swaps") else ""
+        if t.get("free"):
+            inp, price, cls = f'<input type="checkbox" name="coverage_needs" value="{t["title"]} (free)" checked/>', "FREE", " w-free"
+        elif t.get("quote") or t.get("label"):
+            value = t.get("value") or f'{t["title"]} (price on WhatsApp)'
+            inp, price, cls = f'<input type="checkbox" name="coverage_needs" value="{html.escape(value)}"/>', t.get("label", "We'll quote"), ""
+        else:
+            cents = t["cents"]
+            inp = (f'<input type="checkbox" name="coverage_needs" value="{t["title"]} · {rand(cents)}"'
+                   f' data-addon-key="{t["key"]}" data-addon-price-cents="{cents}"/>')
+            price, cls = ("+" if cents > 0 else "") + rand(cents), ""
+        out = (f'<label class="w-toggle{cls}" data-toggle="{t["id"]}"{only}{swaps}>{inp}<span class="w-switch" aria-hidden="true"></span>'
+               f'<span class="w-toggle-text"><b>{t["title"]}</b><small>{t["note"]}</small></span>'
+               f'<span class="w-toggle-price" data-price-label>{price}</span></label>')
+        if t.get("ask"):
+            a = t["ask"]
+            out += (f'<div class="w-reveal" data-reveal="{t["id"]}"><label for="{px}-{t["id"]}-ask">{a["label"]}</label>'
+                    f'<input id="{px}-{t["id"]}-ask" name="{a["name"]}" type="{a["type"]}" data-reveal-for="{t["id"]}" data-suffix="{a["suffix"]}"/></div>')
+        return out
+
+    hours = ""
+    if c.get("hours"):
+        h = c["hours"]
+        hours = (f'<div class="w-toggle w-stepper" data-toggle="hours" data-hour-cents="{h["cents"]}" data-max="{h["max"]}">'
+                 f'<span class="w-switch w-switch-n" aria-hidden="true" data-hours-badge>+0</span>'
+                 f'<span class="w-toggle-text"><b>Extra hours</b><small>{rand(h["cents"])} an hour</small></span>'
+                 f'<span class="w-step-btns"><button type="button" data-step="-1" aria-label="One hour less">−</button><output data-hours>0</output>'
+                 f'<button type="button" data-step="1" aria-label="One hour more">+</button></span></div>'
+                 + "".join(f'<input type="checkbox" hidden name="coverage_needs" value="Extra hour ({n})" data-addon-key="{h["key"]}-{n}"'
+                           f' data-addon-price-cents="{h["cents"]}" data-extra-hour/>' for n in range(1, h["max"] + 1)))
+    types = ""
+    if c.get("types"):
+        tiles = "".join(f'<label class="w-type"><input type="radio" name="event_type" value="{k}" data-label="{v}"{" checked" if i == 0 else ""}/>'
+                        f'<img src="{WEB}{img}" alt="" loading="lazy" decoding="async"/><span>{v}</span></label>'
+                        for i, (k, v, img) in enumerate(c["types"]))
+        types = f'<fieldset class="w-step"><legend><span>1</span> {c.get("types_q", "What are we celebrating?")}</legend><div class="w-types">{tiles}</div></fieldset>'
+    n = 2 if types else 1
     opts = "".join(f'<optgroup label="{g}">' + "".join(f'<option data-fee-cents="{fee}">{t}</option>' for t in towns) + "</optgroup>"
                    for g, fee, towns in TRAVEL)
-    return f"""<form class="journey-form w-form" data-enquiry-form="" data-wedding-form="" data-service="weddings"><input name="service_type" type="hidden" value="weddings"/><input name="client_type" type="hidden" value="celebration"/><input name="budget_range" type="hidden" value="The Celebration · R11,950"/>
-<p class="w-promise"><b>Photos in 3 days. Film and reel in 7.</b> On every wedding.</p>
-<fieldset class="w-step"><legend><span>1</span> Pick your wedding</legend>
-<div class="package-picks w-pkgs">{"".join(cards)}</div>
+    time = (f'<div class="field"><label for="{px}-time">Start time</label><input id="{px}-time" name="event_time" required="" type="time"/></div>'
+            if c.get("time") else "")
+    first = c["packages"][[p["key"] for p in c["packages"]].index(c["default"])]
+    deposit = f'<b data-deposit>{rand(round(first["cents"] * c["deposit"] / 10000) * 100)}</b> secures your date ({c["deposit"]}%).'
+    deposit += " Pay the rest in up to 3 instalments, settled two weeks before the day." if c["deposit"] < 50 else " Pay the rest before the day."
+    promise = f'<p class="w-promise">{c["promise"]}</p>' if c.get("promise") else ""
+    return f"""<form class="journey-form w-form" data-enquiry-form="" data-booking-form="" data-service="{service}" data-deposit-pct="{c['deposit']}" data-addon-prefix="{c['addon_prefix']}"><input name="service_type" type="hidden" value="{service}"/><input name="client_type" type="hidden" value="{c['default']}"/><input name="budget_range" type="hidden" value="{html.escape(first['name'])} · {rand(first['cents'])}"/>
+{promise}{types}
+<fieldset class="w-step"><legend><span>{n}</span> {c['step1']}</legend>
+<div class="package-picks w-pkgs">{"".join(card(p) for p in c["packages"])}</div>
 <p class="w-nudge" data-nudge hidden></p></fieldset>
-<fieldset class="w-step"><legend><span>2</span> Make it yours</legend>
-<div class="w-toggles">
-<div class="w-toggle w-stepper" data-toggle="hours"><span class="w-switch w-switch-n" aria-hidden="true" data-hours-badge>+0</span><span class="w-toggle-text"><b>Extra hours</b><small>R1,500 an hour</small></span><span class="w-step-btns"><button type="button" data-step="-1" aria-label="One hour less">−</button><output data-hours>0</output><button type="button" data-step="1" aria-label="One hour more">+</button></span></div>{hours}
-{"".join(toggles)}
-<label class="w-toggle" data-toggle="swap" data-only="legacy"><input type="checkbox" name="coverage_needs" value="Swap pre-wedding shoot for R1,500 print credit"/><span class="w-switch" aria-hidden="true"></span><span class="w-toggle-text"><b>Can't make a pre-wedding shoot?</b><small>Swap it for a R1,500 print credit</small></span><span class="w-toggle-price">Swap</span></label>
-<label class="w-toggle" data-toggle="prints"><input type="checkbox" name="coverage_needs" value="Prints from the pre-wedding shoot: welcome board / framed prints (price on WhatsApp)"/><span class="w-switch" aria-hidden="true"></span><span class="w-toggle-text"><b>Prints for the day</b><small>Welcome board, framed prints, signing board</small></span><span class="w-toggle-price">We'll quote</span></label>
-<label class="w-toggle w-free" data-toggle="usb"><input type="checkbox" name="coverage_needs" value="Keepsake USB (free)" checked/><span class="w-switch" aria-hidden="true"></span><span class="w-toggle-text"><b>Keepsake USB</b><small>All your photos and films in a gift box · worth R350</small></span><span class="w-toggle-price">FREE</span></label>
-</div></fieldset>
-<fieldset class="w-step"><legend><span>3</span> When and where</legend>
-<div class="field-grid"><div class="field"><label for="w-date">Wedding date</label><input id="w-date" name="shoot_date" required="" type="date"/></div>
-<div class="field"><label for="w-town">Town</label><select id="w-town" name="city" required=""><option value="" disabled selected>Choose the town</option>{opts}<optgroup label="Somewhere else"><option data-fee-cents="-1">Somewhere else</option></optgroup></select></div>
-<div class="field full"><label for="w-venue">Venue</label><input id="w-venue" name="venue" required="" placeholder="Venue name, or the family home's area"/></div></div>
+<fieldset class="w-step"><legend><span>{n + 1}</span> Make it yours</legend>
+<div class="w-toggles">{hours}{"".join(toggle(t) for t in c["toggles"])}</div></fieldset>
+<fieldset class="w-step"><legend><span>{n + 2}</span> When and where</legend>
+<div class="field-grid"><div class="field"><label for="{px}-date">{c['date']}</label><input id="{px}-date" name="shoot_date" required="" type="date"/></div>{time}
+<div class="field"><label for="{px}-town">Town</label><select id="{px}-town" name="city" required=""><option value="" disabled selected>Choose the town</option>{opts}<optgroup label="Somewhere else"><option data-fee-cents="-1">Somewhere else</option></optgroup></select></div>
+<div class="field full"><label for="{px}-venue">{c['where']}</label><input id="{px}-venue" name="venue" required="" placeholder="{c['where_hint']}"/></div></div>
 <input type="checkbox" hidden name="coverage_needs" value="" data-addon-key="" data-addon-price-cents="0" data-travel/>
 <p class="w-travel" data-travel-note>Choose the town to see travel.</p></fieldset>
-<fieldset class="w-step"><legend><span>4</span> Your details</legend>
-<div class="field-grid"><div class="field"><label for="w-name">Your name</label><input id="w-name" autocomplete="name" name="contact_name" required=""/></div><div class="field"><label for="w-phone">Phone</label><input id="w-phone" autocomplete="tel" inputmode="tel" name="contact_phone" required=""/></div><div class="field full"><label for="w-email">Email</label><input id="w-email" autocomplete="email" name="contact_email" required="" type="email"/></div><div class="field full"><label for="w-brief">Anything we should know?</label><textarea id="w-brief" name="brief" placeholder="Timing, the programme, family moments we must capture, venue rules."></textarea></div><div class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1"/></label></div></div></fieldset>
-<div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>R11,950</strong></div><p class="w-deposit"><b data-deposit>R2,988</b> secures your date (25%). Pay the rest in up to 3 instalments, settled two weeks before the day.</p></div>
+<fieldset class="w-step"><legend><span>{n + 3}</span> Your details</legend>
+<div class="field-grid"><div class="field"><label for="{px}-name">Your name</label><input id="{px}-name" autocomplete="name" name="contact_name" required=""/></div><div class="field"><label for="{px}-phone">Phone</label><input id="{px}-phone" autocomplete="tel" inputmode="tel" name="contact_phone" required=""/></div><div class="field full"><label for="{px}-email">Email</label><input id="{px}-email" autocomplete="email" name="contact_email" required="" type="email"/></div><div class="field full"><label for="{px}-brief">Anything we should know?</label><textarea id="{px}-brief" name="brief" placeholder="{c['brief']}"></textarea></div><div class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1"/></label></div></div></fieldset>
+<div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>{rand(first['cents'])}</strong></div><p class="w-deposit">{deposit}</p></div>
 <div aria-live="polite" class="status"></div>
-<div class="s-choice"><button class="btn btn-dark" type="submit">Secure my date →</button><button class="s-btn s-btn-wa" type="button" data-whatsapp-book>Book on WhatsApp</button></div>
+<div class="s-choice"><button class="btn btn-dark" type="submit">{c['submit']}</button><button class="s-btn s-btn-wa" type="button" data-whatsapp-book>Book on WhatsApp</button></div>
 <p class="s-choice-note">Pay by card, Apple Pay or Google Pay through Yoco. Prefer to chat first? Book on WhatsApp and we'll confirm your date and send a secure payment link.</p>
-<div class="w-bar" data-bar hidden><span><small>Your total</small><strong data-bar-total>R11,950</strong><small data-bar-dep></small></span><button type="button" data-bar-go>Review &amp; book</button></div></form>"""
+<div class="w-bar" data-bar hidden><span><small>Your total</small><strong data-bar-total>{rand(first['cents'])}</strong><small data-bar-dep></small></span><button type="button" data-bar-go>Review &amp; book</button></div></form>"""
 
 
 def proof():
@@ -334,11 +420,11 @@ LANES = {
     ),
     "events": dict(
         title="Events | Spodja PH", eyebrow="Events Avenue",
-        lede="Lobola, matric dances, birthdays and baby showers, photographed with care and delivered as one story.",
+        lede="Matric dances, birthdays, baby showers and every celebration in between, photographed with care.",
         hero="/assets/portfolio/hd/_DSC2179.jpg", pos="50% 30%",
         work_h="Celebrations, kept.",
         book_h="Plan your <em>event.</em>",
-        book_p="Choose the celebration, pick a package and the extras you want.",
+        book_p="Pick the celebration and a package, then switch on the extras you want. Every package has a reel and a free Keepsake USB.",
     ),
     "portraits": dict(
         title="Portraits | Spodja PH", eyebrow="Portrait Room",
@@ -346,7 +432,7 @@ LANES = {
         hero="/assets/portfolio/hd/portrait-room-1.jpg", pos="50% 22%",
         work_h="You, intentionally.",
         book_h="Book your <em>session.</em>",
-        book_p="Choose the kind of portrait, pick a package and add what you need.",
+        book_p="Pick the kind of portrait and a package, then switch on what you need. Every session comes with a free Keepsake USB.",
     ),
     "brands": dict(
         title="Brands | Spodja PH", eyebrow="Brand Desk",
@@ -361,7 +447,7 @@ LANES = {
 out = {}
 for slug, cfg in LANES.items():
     s = read(f"{slug}/index.html")
-    form = wedding_form() if slug == "weddings" else choices(dedupe_picks(extract(r"<form\b.*?</form>", s, f"{slug} form")), quote=slug == "brands")
+    form = booking_form(slug) if slug in BOOKINGS else choices(dedupe_picks(extract(r"<form\b.*?</form>", s, f"{slug} form")), quote=slug == "brands")
     desc = re.search(r'<meta content="([^"]*)" name="description"', s)
     desc = desc.group(1) if desc else cfg["lede"]
     imgs = list(dict.fromkeys(re.findall(r'src="(/assets/portfolio/[^"]+)"', s)))
@@ -373,13 +459,13 @@ for slug, cfg in LANES.items():
         f"""<section class="s-book" id="book">
   <div class="s-head"><div><span class="s-eyebrow">Book</span><h2 class="s-h2">{cfg['book_h']}</h2></div><p>{cfg['book_p']}</p></div>
   {proof() if slug == "weddings" else ""}
-  <div class="s-book-card{' w-card' if slug == 'weddings' else ''}">
+  <div class="s-book-card{' w-card' if slug in BOOKINGS else ''}">
 {form}
   </div>
 </section>""",
     ] + ([films()] if slug == "weddings" and FILMS else []))
     out[f"{slug}/index.html"] = page(slug, cfg["title"], desc, f"/{slug}/", main,
-                                     ["/assets/site.js", "/assets/wedding.js" if slug == "weddings" else "/assets/lane.js", "/assets/whatsapp-launch.js", "/assets/v11.js"], WEB + SLIDES[slug][0])
+                                     ["/assets/site.js", "/assets/booking.js" if slug in BOOKINGS else "/assets/lane.js", "/assets/whatsapp-launch.js", "/assets/v11.js"], WEB + SLIDES[slug][0])
 
 # ---------------------------------------------------------------- graduation
 s = read("graduation/index.html")
