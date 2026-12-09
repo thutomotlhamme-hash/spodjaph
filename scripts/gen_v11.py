@@ -226,10 +226,10 @@ WEDDING_TOGGLES = [
     ("book", "Premium photo book", "Printed and bound, delivered to your door", 239900, "wedding-premium-book", ""),
 ]
 # Shown under a toggle once it is switched on.
-LOBOLA_ARRIVAL = "05:30"
 TOGGLE_NOTES = {
-    "lobola": f"<b>We arrive by {LOBOLA_ARRIVAL} on the day</b>, before the families’ delegations, so the arrival and greetings are covered. "
-              "Tell us the start time in the notes below if it’s earlier. What we photograph inside the negotiation room is up to the families.",
+    "lobola": '<label for="w-lobola-time"><b>What time do the negotiations start?</b> We’ll plan to arrive before the families’ delegations. '
+              'What we photograph inside the negotiation room is up to the families.</label>'
+              '<input id="w-lobola-time" name="event_time" type="time" data-lobola-time/>',
 }
 # Travel is free within about 60 km of Pretoria. Beyond that R5 per km for the round trip, rounded to R500;
 # anything closer to Mahikeng is a flat R1,500. Celebration and Legacy travel free. Distances are rough: check them.

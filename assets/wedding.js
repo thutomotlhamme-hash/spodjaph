@@ -55,10 +55,15 @@ function nudge(key,build){
  el.innerHTML=`You’ve built most of <b>${target.value.split(' · ')[0]}</b>. Get all of it for ${rand(Number(target.dataset.priceCents))}. <button type="button" data-switch="${target.id}">Switch</button>`;
  el.hidden=false;
 }
+function lobola(){
+ const box=q('[data-toggle="lobola"]'),input=box?.querySelector('input'),time=q('[data-lobola-time]');if(!input||!time)return;
+ const on=input.checked&&!box.hidden;time.required=on;if(!on)time.value='';
+ input.value='Lobola negotiations · +R1,500'+(time.value?` · start ${time.value}`:'');
+}
 function calc(){
  const p=pkg();if(!p)return;
  const key=p.dataset.pkg,includes=(p.dataset.includes||'').split(' ').filter(Boolean);
- syncToggles(key,includes);syncHours();
+ syncToggles(key,includes);syncHours();lobola();
  form.querySelector('[name="client_type"]').value=key;
  form.querySelector('[name="budget_range"]').value=p.value;
  const base=Number(p.dataset.priceCents);
