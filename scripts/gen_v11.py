@@ -227,7 +227,7 @@ WEDDING_TOGGLES = [
 ]
 # Shown under a toggle once it is switched on.
 TOGGLE_NOTES = {
-    "lobola": '<label for="w-lobola-time"><b>What time do the negotiations start?</b> We’ll plan to arrive before the families’ delegations. '
+    "lobola": '<label for="w-lobola-time"><b>What time do you need us there?</b> Lobola days often start early, so tell us when to arrive. '
               'What we photograph inside the negotiation room is up to the families.</label>'
               '<input id="w-lobola-time" name="event_time" type="time" data-lobola-time/>',
 }

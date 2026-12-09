@@ -58,7 +58,7 @@ function nudge(key,build){
 function lobola(){
  const box=q('[data-toggle="lobola"]'),input=box?.querySelector('input'),time=q('[data-lobola-time]');if(!input||!time)return;
  const on=input.checked&&!box.hidden;time.required=on;if(!on)time.value='';
- input.value='Lobola negotiations · +R1,500'+(time.value?` · start ${time.value}`:'');
+ input.value='Lobola negotiations · +R1,500'+(time.value?` · arrive by ${time.value}`:'');
 }
 function calc(){
  const p=pkg();if(!p)return;
