@@ -16,6 +16,7 @@ insert into spodja_addons (addon_key, service_type, name, price_cents, metadata)
   ('wedding-extra-hour-2',         'weddings', 'Extra hour',             150000, '{}'),
   ('wedding-extra-hour-3',         'weddings', 'Extra hour',             150000, '{}'),
   ('wedding-extra-hour-4',         'weddings', 'Extra hour',             150000, '{}'),
+  ('wedding-lobola-negotiations',  'weddings', 'Lobola negotiations (early-morning arrival)', 150000, '{"only":["wedding-custom-2027","wedding-vow-2027","wedding-legacy-2027"],"arrival":"05:30"}'),
   ('wedding-drone',                'weddings', 'Drone',                  230000, '{}'),
   ('wedding-prewedding-shoot',     'weddings', 'Pre-wedding shoot',      150000, '{}'),
   ('wedding-second-photographer',  'weddings', 'Second photographer',    250000, '{}'),

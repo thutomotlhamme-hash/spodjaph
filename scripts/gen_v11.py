@@ -218,12 +218,19 @@ WEDDING_PACKAGES = [
 # (id, title, note, cents, addon key, only for packages)
 WEDDING_TOGGLES = [
     ("photos-only", "Photos only", "No video: drops the ceremony film and reel", -150000, "wedding-photos-only", "custom"),
+    ("lobola", "Lobola negotiations", "The early-morning arrival, greetings and the celebration after", 150000, "wedding-lobola-negotiations", "custom vow legacy"),
     ("drone", "Drone", "Aerial shots of the venue and the day", 230000, "wedding-drone", ""),
     ("prewed", "Pre-wedding shoot", "Photos for your welcome board, prints and décor on the day", 150000, "wedding-prewedding-shoot", ""),
     ("second", "Second photographer", "Two angles on every big moment", 250000, "wedding-second-photographer", ""),
     ("film", "Highlight film, 3 to 5 minutes", "A cinematic story of the day, set to music", 250000, "wedding-highlight-film", ""),
     ("book", "Premium photo book", "Printed and bound, delivered to your door", 239900, "wedding-premium-book", ""),
 ]
+# Shown under a toggle once it is switched on.
+LOBOLA_ARRIVAL = "05:30"
+TOGGLE_NOTES = {
+    "lobola": f"<b>We arrive by {LOBOLA_ARRIVAL} on the day</b>, before the families’ delegations, so the arrival and greetings are covered. "
+              "Tell us the start time in the notes below if it’s earlier. What we photograph inside the negotiation room is up to the families.",
+}
 # Travel is free within about 60 km of Pretoria. Beyond that R5 per km for the round trip, rounded to R500;
 # anything closer to Mahikeng is a flat R1,500. Celebration and Legacy travel free. Distances are rough: check them.
 TRAVEL = [
@@ -258,7 +265,8 @@ def wedding_form():
             f' data-addon-key="{key}" data-addon-price-cents="{cents}"/>'
             f'<span class="w-switch" aria-hidden="true"></span>'
             f'<span class="w-toggle-text"><b>{title}</b><small>{note}</small></span>'
-            f'<span class="w-toggle-price" data-price-label>{("+" if cents > 0 else "") + rand(cents)}</span></label>')
+            f'<span class="w-toggle-price" data-price-label>{("+" if cents > 0 else "") + rand(cents)}</span></label>'
+            + (f'<p class="w-reveal" data-reveal="{tid}">{TOGGLE_NOTES[tid]}</p>' if tid in TOGGLE_NOTES else ""))
     hours = "".join(f'<input type="checkbox" hidden name="coverage_needs" value="Extra hour ({n})" data-addon-key="wedding-extra-hour-{n}"'
                     f' data-addon-price-cents="150000" data-extra-hour/>' for n in range(1, 5))
     opts = "".join(f'<optgroup label="{g}">' + "".join(f'<option data-fee-cents="{fee}">{t}</option>' for t in towns) + "</optgroup>"
