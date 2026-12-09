@@ -582,3 +582,65 @@ a.s-tile:hover img { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(74,
 .w-toggle:not([hidden]):has(input:checked) + .w-reveal { display: block; }
 .w-reveal label { display: block; margin-bottom: 8px; }
 .w-reveal input[type="time"] { max-width: 180px; }
+
+/* ---- Wedding booking: bigger, easier to read and tap ---- */
+.w-form { font-size: 17px; }
+.w-form legend { font-size: clamp(24px, 3vw, 30px); margin-bottom: 18px; }
+.w-form legend span { width: 34px; height: 34px; font-size: 15px; }
+.w-promise { font-size: 16px; padding: 16px 18px; }
+.w-pkg label { padding: 28px 20px 22px; gap: 8px; }
+.w-pkg label b { font-size: 24px; }
+.w-pkg label small { font-size: 15px; color: var(--charcoal); }
+.w-pkg label strong { font-size: 28px; }
+.w-list { font-size: 15.5px; gap: 8px; line-height: 1.45; }
+.w-badge { font-size: 12px; padding: 7px 11px; }
+.w-pkg input:checked + label::after { content: "Selected"; position: absolute; top: 14px; right: 14px; font: 600 12px/1 var(--sans); color: #fff; background: var(--accent); padding: 6px 9px; border-radius: 999px; }
+.w-toggles { gap: 10px; }
+.w-toggle { min-height: 72px; padding: 16px 18px; gap: 16px; }
+.w-toggle-text b { font-size: 17px; }
+.w-toggle-text small { font-size: 15px; color: var(--charcoal); }
+.w-toggle-price { font-size: 16px; }
+.w-switch { width: 52px; height: 30px; }
+.w-switch::after { width: 24px; height: 24px; }
+.w-toggle input:checked ~ .w-switch::after, .w-toggle.is-included .w-switch::after { transform: translateX(22px); }
+.w-switch-n { font-size: 14px; }
+.w-step-btns { gap: 10px; }
+.w-step-btns button { width: 48px; height: 48px; font-size: 22px; border-radius: 10px; }
+.w-step-btns output { font-size: 18px; min-width: 26px; }
+.w-reveal { font-size: 16px; padding: 16px 18px; }
+.w-reveal input[type="time"] { max-width: 220px; }
+.w-form .field > label { font-size: 15px; font-weight: 600; color: var(--graphite); }
+.w-form input:not([type="checkbox"]):not([type="radio"]), .w-form select, .w-form textarea { font-size: 17px; min-height: 54px; }
+.w-travel { font-size: 16px; }
+.w-nudge { font-size: 16px; padding: 14px 16px; }
+.w-nudge button { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.w-total { padding: 22px 22px; }
+.w-total dl div { font-size: 16px; }
+.w-total-row { font-size: 17px; }
+.w-total-row strong { font-size: 32px; }
+.w-deposit { font-size: 16px; line-height: 1.5; }
+.w-form .s-choice .btn, .w-form .s-choice .s-btn { min-height: 56px; font-size: 17px; font-weight: 600; }
+.w-form .s-choice-note { font-size: 15px; color: var(--charcoal); }
+.w-form .status { font-size: 16px; }
+/* sticky total on phones, so the price is always in view while choosing */
+.w-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--mist); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+.w-bar[hidden] { display: none; }
+.w-bar span { display: grid; line-height: 1.2; }
+.w-bar strong { font: 600 24px var(--sans); color: var(--graphite); }
+.w-bar small { font-size: 14px; color: var(--charcoal); }
+.w-bar button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--twilight); background: var(--dusk); color: #fff; font: 600 16px var(--sans); cursor: pointer; }
+@media (min-width: 900px) { .w-bar { display: none !important; } }
+@media (max-width: 560px) {
+  .w-card { padding: 20px 16px; }
+  .w-pkgs { grid-template-columns: 1fr; gap: 14px; }
+  .w-toggle { grid-template-columns: auto 1fr; padding: 16px; }
+  .w-toggle-price { font-size: 16px; }
+  .w-step-btns { justify-self: start; }
+}
+.w-badge { white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.w-pkg input:checked + label { padding-bottom: 58px; }
+.w-pkg input:checked + label::after { top: auto; bottom: 16px; right: auto; left: 20px; }
+@media (max-width: 560px) {
+  .w-list { gap: 6px; }
+  .w-pkg label { padding: 26px 18px 20px; }
+}

@@ -77,8 +77,15 @@ function calc(){
  q('[data-lines]').innerHTML=lines.map(([k,v],i)=>`<div><dt>${k}</dt><dd>${v===0?'Free':(i&&v>0?'+':'')+rand(v)}</dd></div>`).join('');
  q('[data-total]').textContent=rand(total);
  q('[data-deposit]').textContent=rand(Math.round(total*0.25/100)*100);
+ const bt=q('[data-bar-total]');if(bt){bt.textContent=rand(total);q('[data-bar-dep]').textContent=`${q('[data-deposit]').textContent} secures your date`}
  nudge(key,build);
 }
+// Phones: keep the total in a bar at the bottom while choosing, hide it once the real total is on screen.
+(()=>{const bar=q('[data-bar]'),box=q('.w-total');if(!bar||!box||!('IntersectionObserver' in window))return;
+ let inForm=false,atTotal=false;const show=()=>bar.hidden=!(inForm&&!atTotal);
+ new IntersectionObserver(([e])=>{inForm=e.isIntersecting;show()}).observe(form);
+ new IntersectionObserver(([e])=>{atTotal=e.isIntersecting||e.boundingClientRect.top<0;show()}).observe(box);
+ q('[data-bar-go]').addEventListener('click',()=>box.scrollIntoView({behavior:'smooth',block:'center'}));})();
 form.addEventListener('change',calc);
 form.addEventListener('click',e=>{
  const st=e.target.closest('[data-step]');

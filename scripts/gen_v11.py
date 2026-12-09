@@ -206,7 +206,7 @@ def rand(cents):
 WEDDING_PACKAGES = [
     dict(key="vow", name="The Vow", cents=745000, fit="A traditional day or a smaller wedding",
          items=["6 hours", "300+ edited photos", "Full ceremony + speeches film", "Highlight reel"], includes=""),
-    dict(key="celebration", name="The Celebration", cents=1195000, fit="The full white wedding", badge="Most couples choose this",
+    dict(key="celebration", name="The Celebration", cents=1195000, fit="The full white wedding", badge="Recommended",
          items=["10 hours", "500+ edited photos", "Full ceremony + speeches film", "Highlight reel", "Drone",
                 "Free travel in Gauteng and North West"], includes="drone"),
     dict(key="legacy", name="The Legacy", cents=1895000, fit="Traditional day and white wedding",
@@ -295,7 +295,8 @@ def wedding_form():
 <div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>R11,950</strong></div><p class="w-deposit"><b data-deposit>R2,988</b> secures your date (25%). Pay the rest in up to 3 instalments, settled two weeks before the day.</p></div>
 <div aria-live="polite" class="status"></div>
 <div class="s-choice"><button class="btn btn-dark" type="submit">Secure my date →</button><button class="s-btn s-btn-wa" type="button" data-whatsapp-book>Book on WhatsApp</button></div>
-<p class="s-choice-note">Pay by card, Apple Pay or Google Pay through Yoco. Prefer to chat first? Book on WhatsApp and we'll confirm your date and send a secure payment link.</p></form>"""
+<p class="s-choice-note">Pay by card, Apple Pay or Google Pay through Yoco. Prefer to chat first? Book on WhatsApp and we'll confirm your date and send a secure payment link.</p>
+<div class="w-bar" data-bar hidden><span><small>Your total</small><strong data-bar-total>R11,950</strong><small data-bar-dep></small></span><button type="button" data-bar-go>Review &amp; book</button></div></form>"""
 
 
 def proof():
