@@ -2,6 +2,10 @@
 -- Applied to live Supabase together with spodja-create-enquiry v9 (enforces metadata.only / metadata.not_with).
 -- Additive: the old wedding offers stay as they are until switched off at the end.
 
+-- "Photos only" is a discount (a negative add-on). Totals are clamped at R0 in spodja-create-enquiry.
+alter table spodja_addons drop constraint if exists spodja_addons_price_cents_check;
+alter table spodja_addons add constraint spodja_addons_price_cents_check check (price_cents >= -500000);
+
 insert into spodja_offers (offer_key, service_type, name, price_cents, deposit_percent, metadata) values
   ('wedding-vow-2027',         'weddings', 'The Vow',         745000, 25, '{"hours":6,"photos":"300+","includes":["ceremony film","highlight reel","keepsake usb"]}'),
   ('wedding-celebration-2027', 'weddings', 'The Celebration', 1195000, 25, '{"hours":10,"photos":"500+","includes":["ceremony film","highlight reel","drone","free travel gauteng + north west","keepsake usb"]}'),
