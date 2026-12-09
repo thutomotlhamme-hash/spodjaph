@@ -14,7 +14,8 @@ ROOT = Path(sys.argv[2])  # repo (write)
 NAV = [
     ("/graduation/", "Graduation"),
     ("/weddings/", "Weddings"),
-    ("/events/", "Events"),
+    ("/events/", "Events", [("/events/matric-dance/", "Matric dance"), ("/events/birthday/", "Birthday"),
+                            ("/events/baby-shower/", "Baby shower"), ("/events/celebrations/", "Other celebrations")]),
     ("/portraits/", "Portraits"),
     ("/brands/", "Brands"),
     ("/book/", "The Book"),
@@ -50,7 +51,15 @@ def head(title, description, preload=None):
 
 def topbar(active):
     cur = ' aria-current="page"'
-    links = "".join(f'<a href="{h}"{cur if h == active else ""}>{t}</a>' for h, t in NAV)
+    def item(n):
+        h, t = n[0], n[1]
+        if len(n) < 3:
+            return f'<a href="{h}"{cur if h == active else ""}>{t}</a>'
+        # A dropdown that works by tap on phones (no hover needed) and without JS.
+        subs = "".join(f'<a href="{sh}"{cur if sh == active else ""}>{st}</a>' for sh, st in [(h, f"All {t.lower()}")] + n[2])
+        here = ' data-here=""' if active.startswith(h) else ""
+        return f'<details class="nav-drop"{here}><summary>{t}</summary><div class="nav-sub">{subs}</div></details>'
+    links = "".join(item(n) for n in NAV)
     return f"""<header class="topbar">
   <a class="brand" href="/" aria-label="Spodja PH home"><span class="s-logo"><img class="s-logo-white" src="/assets/branding/spodja-logo-white.png" alt="Spodja PH"/><img class="s-logo-accent" src="/assets/branding/spodja-logo-accent.png" alt="" aria-hidden="true"/></span></a>
   <nav class="nav" aria-label="Main">{links}<a class="s-nav-cta" href="/client/">Your gallery</a></nav>
@@ -59,7 +68,7 @@ def topbar(active):
 
 
 def footer():
-    links = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
+    links = "".join(f'<a href="{n[0]}">{n[1]}</a>' for n in NAV)
     return f"""<footer class="s-foot">
   <div class="s-foot-inner">
     <p class="s-foot-statement">Photographs for the days you will want to <em>remember exactly.</em></p>
@@ -99,7 +108,7 @@ SLIDES = {
     "graduation": ["grad-house-1.jpg", "grad-house-5.jpg", "grad-house-8.jpg", "grad-house-10.jpg", "grad-house-7.jpg"],
     "weddings": ["wedding-lane-1.jpg", "wedding-lane-5.jpg", "wedding-lane-3.jpg", "wedding-lane-6.jpg"],
     "portraits": ["portrait-room-1.jpg", "portrait-room-5.jpg", "portrait-room-4.jpg", "portrait-room-6.jpg"],
-    "events": ["_DSC2181.jpg", "matric-6.jpg", "baby-shower-6.jpg", "_DSC2179.jpg"],
+    "events": ["matric-1.jpg", "baby-shower-1.jpg", "birthday-3.jpg", "_DSC2151.jpg"],
     "brands": ["_DSC0334copy(3).jpg", "_DSC0336copy(3).jpg", "_DSC2181.jpg", "_DSC0396copy(3).jpg"],
 }
 # "The work" strips: HD only (the original low-res uploads look soft on big screens)
@@ -301,7 +310,8 @@ BOOKINGS = {
 }
 
 
-def booking_form(service):
+def booking_form(service, fixed=None, brief=None):
+    """fixed=(key, label) locks the celebration type, for pages that are already about one event."""
     c = BOOKINGS[service]
     px = c["prefix"]
     def card(p):
@@ -349,12 +359,14 @@ def booking_form(service):
                  + "".join(f'<input type="checkbox" hidden name="coverage_needs" value="Extra hour ({n})" data-addon-key="{h["key"]}-{n}"'
                            f' data-addon-price-cents="{h["cents"]}" data-extra-hour/>' for n in range(1, h["max"] + 1)))
     types = ""
-    if c.get("types"):
+    if fixed:
+        types = f'<input type="radio" name="event_type" value="{fixed[0]}" data-label="{fixed[1]}" checked hidden/>'
+    elif c.get("types"):
         tiles = "".join(f'<label class="w-type"><input type="radio" name="event_type" value="{k}" data-label="{v}"{" checked" if i == 0 else ""}/>'
                         f'<img src="{WEB}{img}" alt="" loading="lazy" decoding="async"/><span>{v}</span></label>'
                         for i, (k, v, img) in enumerate(c["types"]))
         types = f'<fieldset class="w-step"><legend><span>1</span> {c.get("types_q", "What are we celebrating?")}</legend><div class="w-types">{tiles}</div></fieldset>'
-    n = 2 if types else 1
+    n = 2 if types and not fixed else 1
     opts = "".join(f'<optgroup label="{g}">' + "".join(f'<option data-fee-cents="{fee}">{t}</option>' for t in towns) + "</optgroup>"
                    for g, fee, towns in TRAVEL)
     time = (f'<div class="field"><label for="{px}-time">Start time</label><input id="{px}-time" name="event_time" required="" type="time"/></div>'
@@ -377,7 +389,7 @@ def booking_form(service):
 <input type="checkbox" hidden name="coverage_needs" value="" data-addon-key="" data-addon-price-cents="0" data-travel/>
 <p class="w-travel" data-travel-note>Choose the town to see travel.</p></fieldset>
 <fieldset class="w-step"><legend><span>{n + 3}</span> Your details</legend>
-<div class="field-grid"><div class="field"><label for="{px}-name">Your name</label><input id="{px}-name" autocomplete="name" name="contact_name" required=""/></div><div class="field"><label for="{px}-phone">Phone</label><input id="{px}-phone" autocomplete="tel" inputmode="tel" name="contact_phone" required=""/></div><div class="field full"><label for="{px}-email">Email</label><input id="{px}-email" autocomplete="email" name="contact_email" required="" type="email"/></div><div class="field full"><label for="{px}-brief">Anything we should know?</label><textarea id="{px}-brief" name="brief" placeholder="{c['brief']}"></textarea></div><div class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1"/></label></div></div></fieldset>
+<div class="field-grid"><div class="field"><label for="{px}-name">Your name</label><input id="{px}-name" autocomplete="name" name="contact_name" required=""/></div><div class="field"><label for="{px}-phone">Phone</label><input id="{px}-phone" autocomplete="tel" inputmode="tel" name="contact_phone" required=""/></div><div class="field full"><label for="{px}-email">Email</label><input id="{px}-email" autocomplete="email" name="contact_email" required="" type="email"/></div><div class="field full"><label for="{px}-brief">Anything we should know?</label><textarea id="{px}-brief" name="brief" placeholder="{brief or c['brief']}"></textarea></div><div class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1"/></label></div></div></fieldset>
 <div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>{rand(first['cents'])}</strong></div><p class="w-deposit">{deposit}</p></div>
 <div aria-live="polite" class="status"></div>
 <div class="s-choice"><button class="btn btn-dark" type="submit">{c['submit']}</button><button class="s-btn s-btn-wa" type="button" data-whatsapp-book>Book on WhatsApp</button></div>
@@ -446,6 +458,8 @@ LANES = {
 
 out = {}
 for slug, cfg in LANES.items():
+    if slug == "events":
+        continue  # built below as a hub plus one page per celebration
     s = read(f"{slug}/index.html")
     form = booking_form(slug) if slug in BOOKINGS else choices(dedupe_picks(extract(r"<form\b.*?</form>", s, f"{slug} form")), quote=slug == "brands")
     desc = re.search(r'<meta content="([^"]*)" name="description"', s)
@@ -466,6 +480,87 @@ for slug, cfg in LANES.items():
     ] + ([films()] if slug == "weddings" and FILMS else []))
     out[f"{slug}/index.html"] = page(slug, cfg["title"], desc, f"/{slug}/", main,
                                      ["/assets/site.js", "/assets/booking.js" if slug in BOOKINGS else "/assets/lane.js", "/assets/whatsapp-launch.js", "/assets/v11.js"], WEB + SLIDES[slug][0])
+
+
+# ---------------------------------------------------------------- events: a hub of doors + one page per celebration
+EVENTS = [
+    dict(key="matric-dance", path="matric-dance", label="Matric dance", eyebrow="Matric Dance",
+         h1="The arrival.<br/><em>The moment.</em>", door="The car, the dress, the walk in.",
+         lede="Getting ready, the car, the walk in and the dance floor. Photos and a reel of the night everyone will talk about.",
+         imgs=["matric-1.jpg", "matric-2.jpg", "matric-3.jpg", "matric-4.jpg", "matric-5.jpg", "matric-6.jpg"], pos="50% 22%",
+         work_h="Matric nights, <em>kept.</em>", brief="Where getting ready starts, when the car arrives, the venue's photo rules."),
+    dict(key="birthday", path="birthday", label="Birthday", eyebrow="Birthdays",
+         h1="Your day,<br/><em>your people.</em>", door="The décor, the cake, everyone who came.",
+         lede="Milestone birthdays, surprise parties and kids' parties: the décor, the cake, the speeches and everyone who came for you.",
+         imgs=["birthday-3.jpg", "birthday-1.jpg", "birthday-4.jpg", "birthday-2.jpg"], pos="50% 25%",
+         work_h="Birthdays, <em>kept.</em>", brief="Whose birthday, the programme, any surprise we must be ready for."),
+    dict(key="baby-shower", path="baby-shower", label="Baby shower", eyebrow="Baby Showers",
+         h1="Before they<br/><em>arrive.</em>", door="The décor, the games, the people waiting.",
+         lede="The décor, the games, the gifts and the people waiting to meet your little one, photographed softly.",
+         imgs=["baby-shower-1.jpg", "baby-shower-2.jpg", "baby-shower-3.jpg", "baby-shower-4.jpg", "baby-shower-5.jpg", "baby-shower-6.jpg"], pos="50% 25%",
+         work_h="Baby showers, <em>kept.</em>", brief="The programme, any reveal or surprise, who must be in photos."),
+    dict(key="celebration", path="celebrations", label="Another celebration", nav="Other celebrations", eyebrow="Celebrations",
+         h1="If it matters,<br/><em>we'll be there.</em>", door="Anniversaries, engagements, family days.",
+         lede="Anniversaries, engagements, unveilings, family days and cultural celebrations. Tell us what we're celebrating and we'll plan it with you.",
+         imgs=["_DSC2151.jpg", "_DSC2115.jpg", "_DSC2181.jpg", "_DSC2179.jpg"], pos="50% 20%",
+         work_h="Celebrations, <em>kept.</em>", brief="What we're celebrating, the programme, the moments we must not miss."),
+]
+EV_SCRIPTS = ["/assets/site.js", "/assets/booking.js", "/assets/whatsapp-launch.js", "/assets/v11.js"]
+EV_FROM = rand(min(p["cents"] for p in BOOKINGS["events"]["packages"]))
+
+
+def doors(events, heading, small=False):
+    cards = "".join(
+        f'<a class="e-door{" e-door-sm" if small else ""}" href="/events/{e["path"]}/"><img src="{WEB}{e["imgs"][0]}" alt="" loading="lazy" decoding="async" style="object-position:{e["pos"]}"/>'
+        f'<span class="e-door-copy"><b>{e.get("nav", e["label"])}</b><small>{e["door"]}</small><em>From {EV_FROM} →</em></span></a>' for e in events)
+    return f"""<section class="s-bay" id="{'more' if small else 'celebrations'}">
+  <div class="s-head s-rise"><div><span class="s-eyebrow">{'More celebrations' if small else 'Choose your celebration'}</span><h2 class="s-h2">{heading}</h2></div></div>
+  <div class="s-wrap e-doors{' e-doors-sm' if small else ''}">{cards}</div>
+</section>"""
+
+
+def swipe(imgs, heading):
+    figs = "".join(f'<figure class="e-shot"><img src="{WEB}{i}" alt="Spodja PH photograph" loading="lazy" decoding="async"/></figure>' for i in imgs)
+    return f"""<section class="s-bay" id="work">
+  <div class="s-head s-rise"><div><span class="s-eyebrow">The work</span><h2 class="s-h2">{heading}</h2></div><p class="e-swipe-hint">Swipe to see more →</p></div>
+  <div class="e-swipe" tabindex="0" aria-label="Photos">{figs}</div>
+</section>"""
+
+
+ev = LANES["events"]
+tiers = "".join(f'<li><b>{html.escape(p["name"])}</b><span>{rand(p["cents"])}</span><small>{" · ".join(p["items"])}</small></li>'
+                for p in BOOKINGS["events"]["packages"])
+redirect = ("<script>(()=>{const m=" + str({e["key"]: f'/events/{e["path"]}/' for e in EVENTS}).replace("'", '"')
+            + ";const j=new URLSearchParams(location.search);const k=j.get('journey')||j.get('type');"
+            "if(m[k])location.replace(m[k]+'#book')})()</script>")
+main = "\n".join([
+    hero(ev["hero"], ev["eyebrow"], "Celebrations,<br/><em>kept.</em>",
+         "Matric dances, birthdays, baby showers and every celebration in between. Pick yours to see its photos and book.",
+         ("#celebrations", "Choose your celebration"), None, "50% 22%", SLIDES["events"]),
+    doors(EVENTS, "What are we <em>celebrating?</em>"),
+    f"""<section class="s-bay s-bay-2">
+  <div class="s-head s-rise"><div><span class="s-eyebrow">Packages</span><h2 class="s-h2">Same clear prices, <em>every celebration.</em></h2></div><p>Every package has a reel and a free Keepsake USB. Pick your celebration above to book.</p></div>
+  <ul class="s-wrap e-tiers">{tiers}</ul>
+</section>""",
+])
+out["events/index.html"] = page("events", ev["title"], "Matric dance, birthday, baby shower and celebration photography and reels by Spodja PH.",
+                                "/events/", main, ["/assets/site.js", "/assets/v11.js"], WEB + SLIDES["events"][0]).replace("</head>", redirect + "\n</head>", 1)
+
+for e in EVENTS:
+    others = [x for x in EVENTS if x is not e]
+    main = "\n".join([
+        hero(WEB + e["imgs"][0], e["eyebrow"], e["h1"], e["lede"], ("#book", "See packages"), ("#work", "See photos"), e["pos"], e["imgs"][:4]),
+        swipe(e["imgs"], e["work_h"]),
+        f"""<section class="s-book" id="book">
+  <div class="s-head"><div><span class="s-eyebrow">Book</span><h2 class="s-h2">Book your <em>{"celebration" if e["key"] == "celebration" else e["label"].lower()}.</em></h2></div><p>{ev['book_p'].replace('Pick the celebration and a package', 'Pick a package')}</p></div>
+  <div class="s-book-card w-card">
+{booking_form("events", (e["key"], e["label"]), e["brief"])}
+  </div>
+</section>""",
+        doors(others, "Planning something <em>else?</em>", small=True),
+    ])
+    title = f'{e.get("nav", e["label"])} photography | Spodja PH'
+    out[f'events/{e["path"]}/index.html'] = page("events", title, e["lede"], f'/events/{e["path"]}/', main, EV_SCRIPTS, WEB + e["imgs"][0])
 
 # ---------------------------------------------------------------- graduation
 s = read("graduation/index.html")
@@ -518,7 +613,7 @@ out["book/index.html"] = page("book", "The Book | Spodja PH", "The Spodja PH por
 SERVICES = [
     ("/graduation/", "Graduation", "Campus portraits with live booking times.", "/assets/portfolio/hd/grad-house-1.jpg"),
     ("/weddings/", "Weddings", "Intimate, traditional and full-day coverage.", "/assets/portfolio/hd/wedding-lane-1.jpg"),
-    ("/events/", "Events", "Lobola, matric dance, birthdays, baby showers.", "/assets/portfolio/hd/_DSC2115.jpg"),
+    ("/events/", "Events", "Matric dances, birthdays, baby showers and more.", "/assets/portfolio/hd/_DSC2115.jpg"),
     ("/portraits/", "Portraits", "Personal, couples and professional.", "/assets/portfolio/hd/portrait-room-1.jpg"),
     ("/brands/", "Brands", "Corporate, activations and content.", "/assets/portfolio/hd/_DSC0334copy(3).jpg"),
 ]

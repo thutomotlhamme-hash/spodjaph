@@ -60,3 +60,11 @@
   }, { rootMargin: '0px 0px -8% 0px' });
   els.forEach((e) => io.observe(e));
 })();
+
+// Events dropdown: close it when tapping elsewhere or pressing Escape.
+(() => {
+  const drops = [...document.querySelectorAll('.nav-drop')];
+  if (!drops.length) return;
+  document.addEventListener('click', (e) => drops.forEach((d) => { if (d.open && !d.contains(e.target)) d.open = false; }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') drops.forEach((d) => { d.open = false; }); });
+})();

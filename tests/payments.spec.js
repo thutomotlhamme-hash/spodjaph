@@ -120,8 +120,11 @@ test.describe('Book on WhatsApp: the second choice on every form', () => {
 
   test('Events: matric dance journey reaches WhatsApp with the package and travel', async ({ page }) => {
     await backend(page);
+    // Old share links (/events/?journey=…) land on the celebration's own page.
     await page.goto('/events/?journey=matric-dance');
+    await expect(page).toHaveURL(/\/events\/matric-dance\/#book$/);
     await expect(page.locator('input[name="client_type"]')).toHaveValue('matric-dance');
+    await expect(page.locator('.w-type')).toHaveCount(0); // no need to pick the celebration again
     await page.fill('[name="shoot_date"]', '2026-12-05');
     await page.selectOption('[name="city"]', { label: 'Mahikeng / Mmabatho' });
     await page.fill('[name="venue"]', 'Mmabatho Convention Centre');
