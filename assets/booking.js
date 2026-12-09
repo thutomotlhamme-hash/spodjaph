@@ -69,7 +69,14 @@ function nudge(p,build){
  el.hidden=false;
 }
 function calc(){
- const p=pkg();if(!p)return;
+ const p=pkg();
+ if(!p){ // Nothing is chosen for the client: until they pick a package, show what to do next.
+  syncToggles('',[]);syncHours();travel({dataset:{}});
+  const type=types.find(t=>t.checked);form.querySelector('[name="client_type"]').value=type?type.value:'';
+  q('[data-lines]').innerHTML='';q('[data-total]').textContent='Pick a package';q('[data-deposit-line]').hidden=true;
+  const bt=q('[data-bar-total]');if(bt){bt.textContent='Pick a package';q('[data-bar-dep]').textContent=''}
+  return}
+ q('[data-deposit-line]').hidden=false;
  const key=p.dataset.pkg,includes=(p.dataset.includes||'').split(' ').filter(Boolean);
  syncToggles(key,includes);syncHours();
  const type=types.find(t=>t.checked);

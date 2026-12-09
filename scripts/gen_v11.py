@@ -229,7 +229,7 @@ PRINTS = dict(id="prints", title="Prints", note="Framed prints, canvas or a welc
 
 BOOKINGS = {
     "weddings": dict(
-        prefix="w", addon_prefix="wedding", deposit=25, default="celebration", step1="Pick your wedding", submit="Secure my date →",
+        prefix="w", addon_prefix="wedding", deposit=25, step1="Pick your wedding", submit="Secure my date →",
         promise="<b>Photos in 3 days. Film and reel in 7.</b> On every wedding.",
         packages=[
             dict(key="vow", offer="wedding-vow-2027", name="The Vow", cents=745000, fit="A traditional day or a smaller wedding",
@@ -266,7 +266,7 @@ BOOKINGS = {
         brief="Timing, the programme, family moments we must capture, venue rules.",
     ),
     "events": dict(
-        prefix="e", addon_prefix="event", deposit=50, default="showtell", step1="Pick your package", submit="Secure my date →",
+        prefix="e", addon_prefix="event", deposit=50, step1="Pick your package", submit="Secure my date →",
         types=[("matric-dance", "Matric dance", "matric-1.jpg"), ("birthday", "Birthday", "birthday-4.jpg"),
                ("baby-shower", "Baby shower", "baby-shower-1.jpg"), ("celebration", "Another celebration", "_DSC2181.jpg")],
         packages=[
@@ -287,7 +287,7 @@ BOOKINGS = {
         brief="The programme, who must be in photos, the moments we must not miss.",
     ),
     "portraits": dict(
-        prefix="p", addon_prefix="portrait", deposit=50, default="silver", types_q="What kind of portrait?", step1="Pick your session", submit="Book my session →",
+        prefix="p", addon_prefix="portrait", deposit=50, types_q="What kind of portrait?", step1="Pick your session", submit="Book my session →",
         types=[("personal", "Personal", "portrait-room-1.jpg"), ("couples", "Couples", "portrait-room-5.jpg"),
                ("professional", "Professional", "portrait-room-4.jpg")],
         packages=[
@@ -319,7 +319,7 @@ def booking_form(service, fixed=None, brief=None):
         price = ("from " if p.get("own") else "") + rand(p["cents"])
         attrs = (f' data-offer-key="{p["offer"]}" data-price-cents="{p["cents"]}" data-pkg="{p["key"]}" data-includes="{p.get("includes", "")}"'
                  + (' data-free-travel="1"' if p.get("free_travel") else "") + (' data-own="1"' if p.get("own") else "")
-                 + (" checked" if p["key"] == c["default"] else ""))
+                 + " required")  # nothing is pre-chosen: the client picks
         return (f'<div class="package-pick w-pkg{" w-pkg-own" if p.get("own") else ""}">'
                 f'<input id="{px}-{p["key"]}" name="package_pick" type="radio" value="{html.escape(p["name"])} · {rand(p["cents"])}"{attrs}/>'
                 f'<label for="{px}-{p["key"]}">{badge}<b>{html.escape(p["name"])}</b><small>{p["fit"]}</small>'
@@ -329,7 +329,7 @@ def booking_form(service, fixed=None, brief=None):
         only = f' data-only="{t["only"]}"' if t.get("only") else ""
         swaps = f' data-swaps="{t["swaps"]}"' if t.get("swaps") else ""
         if t.get("free"):
-            inp, price, cls = f'<input type="checkbox" name="coverage_needs" value="{t["title"]} (free)" checked/>', "FREE", " w-free"
+            inp, price, cls = f'<input type="checkbox" name="coverage_needs" value="{t["title"]} (free)"/>', "FREE", " w-free"
         elif t.get("quote") or t.get("label"):
             value = t.get("value") or f'{t["title"]} (price on WhatsApp)'
             inp, price, cls = f'<input type="checkbox" name="coverage_needs" value="{html.escape(value)}"/>', t.get("label", "We'll quote"), ""
@@ -361,7 +361,7 @@ def booking_form(service, fixed=None, brief=None):
     if fixed:
         types = f'<input type="radio" name="event_type" value="{fixed[0]}" data-label="{fixed[1]}" checked hidden/>'
     elif c.get("types"):
-        tiles = "".join(f'<label class="w-type"><input type="radio" name="event_type" value="{k}" data-label="{v}"{" checked" if i == 0 else ""}/>'
+        tiles = "".join(f'<label class="w-type"><input type="radio" name="event_type" value="{k}" data-label="{v}" required/>'
                         f'<img src="{WEB}{img}" alt="" loading="lazy" decoding="async"/><span>{v}</span></label>'
                         for i, (k, v, img) in enumerate(c["types"]))
         types = f'<fieldset class="w-step"><legend><span>1</span> {c.get("types_q", "What are we celebrating?")}</legend><div class="w-types">{tiles}</div></fieldset>'
@@ -370,11 +370,10 @@ def booking_form(service, fixed=None, brief=None):
                    for g, fee, towns in TRAVEL)
     time = (f'<div class="field"><label for="{px}-time">Start time</label><input id="{px}-time" name="event_time" required="" type="time"/></div>'
             if c.get("time") else "")
-    first = c["packages"][[p["key"] for p in c["packages"]].index(c["default"])]
-    deposit = f'<b data-deposit>{rand(round(first["cents"] * c["deposit"] / 10000) * 100)}</b> secures your date ({c["deposit"]}%).'
+    deposit = f'<b data-deposit></b> secures your date ({c["deposit"]}%).'
     deposit += " Pay the rest in up to 3 instalments, settled two weeks before the day." if c["deposit"] < 50 else " Pay the rest before the day."
     promise = f'<p class="w-promise">{c["promise"]}</p>' if c.get("promise") else ""
-    return f"""<form class="journey-form w-form" data-enquiry-form="" data-booking-form="" data-service="{service}" data-deposit-pct="{c['deposit']}" data-addon-prefix="{c['addon_prefix']}"><input name="service_type" type="hidden" value="{service}"/><input name="client_type" type="hidden" value="{c['default']}"/><input name="budget_range" type="hidden" value="{html.escape(first['name'])} · {rand(first['cents'])}"/>
+    return f"""<form class="journey-form w-form" data-enquiry-form="" data-booking-form="" data-service="{service}" data-deposit-pct="{c['deposit']}" data-addon-prefix="{c['addon_prefix']}"><input name="service_type" type="hidden" value="{service}"/><input name="client_type" type="hidden" value=""/><input name="budget_range" type="hidden" value=""/>
 {promise}{types}
 <fieldset class="w-step"><legend><span>{n}</span> {c['step1']}</legend>
 <div class="package-picks w-pkgs">{"".join(card(p) for p in c["packages"])}</div>
@@ -389,11 +388,11 @@ def booking_form(service, fixed=None, brief=None):
 <p class="w-travel" data-travel-note>Choose the town to see travel.</p></fieldset>
 <fieldset class="w-step"><legend><span>{n + 3}</span> Your details</legend>
 <div class="field-grid"><div class="field"><label for="{px}-name">Your name</label><input id="{px}-name" autocomplete="name" name="contact_name" required=""/></div><div class="field"><label for="{px}-phone">Phone</label><input id="{px}-phone" autocomplete="tel" inputmode="tel" name="contact_phone" required=""/></div><div class="field full"><label for="{px}-email">Email</label><input id="{px}-email" autocomplete="email" name="contact_email" required="" type="email"/></div><div class="field full"><label for="{px}-brief">Anything we should know?</label><textarea id="{px}-brief" name="brief" placeholder="{brief or c['brief']}"></textarea></div><div class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1"/></label></div></div></fieldset>
-<div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>{rand(first['cents'])}</strong></div><p class="w-deposit">{deposit}</p></div>
+<div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>Pick a package</strong></div><p class="w-deposit" data-deposit-line hidden>{deposit}</p></div>
 <div aria-live="polite" class="status"></div>
 <div class="s-choice"><button class="btn btn-dark" type="submit">{c['submit']}</button><button class="s-btn s-btn-wa" type="button" data-whatsapp-book>Book on WhatsApp</button></div>
 <p class="s-choice-note">Pay by card, Apple Pay or Google Pay through Yoco. Prefer to chat first? Book on WhatsApp and we'll confirm your date and send a secure payment link.</p>
-<div class="w-bar" data-bar hidden><span><small>Your total</small><strong data-bar-total>{rand(first['cents'])}</strong><small data-bar-dep></small></span><button type="button" data-bar-go>Review &amp; book</button></div></form>"""
+<div class="w-bar" data-bar hidden><span><small>Your total</small><strong data-bar-total>Pick a package</strong><small data-bar-dep></small></span><button type="button" data-bar-go>Review &amp; book</button></div></form>"""
 
 
 def proof():
@@ -461,6 +460,8 @@ for slug, cfg in LANES.items():
         continue  # built below as a hub plus one page per celebration
     s = read(f"{slug}/index.html")
     form = booking_form(slug) if slug in BOOKINGS else choices(dedupe_picks(extract(r"<form\b.*?</form>", s, f"{slug} form")), quote=slug == "brands")
+    if slug == "brands":
+        form = form.replace(' checked=""', "")  # the client chooses; nothing is pre-ticked
     desc = re.search(r'<meta content="([^"]*)" name="description"', s)
     desc = desc.group(1) if desc else cfg["lede"]
     imgs = list(dict.fromkeys(re.findall(r'src="(/assets/portfolio/[^"]+)"', s)))

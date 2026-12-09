@@ -30,6 +30,11 @@ test('events avenue switches mini-tabs and submits a structured request',async({
 test('wedding lane: three packages, build your own, toggles and free travel on the Celebration',async({page})=>{
   await mockData(page);await page.goto('/weddings/');
   for(const id of ['vow','celebration','legacy','custom'])await expect(page.locator(`label[for="w-${id}"]`)).toBeVisible();
+  // Nothing is chosen for the client until they pick.
+  await expect(page.locator('input[name="package_pick"]:checked')).toHaveCount(0);
+  await expect(page.locator('[data-total]')).toHaveText('Pick a package');
+  await expect(page.locator('[data-toggle="usb"] input')).not.toBeChecked();
+  await page.locator('label[for="w-celebration"]').click();
   await expect(page.locator('[data-total]')).toHaveText('R11,950');
   await expect(page.locator('[data-toggle="drone"]')).toContainText('Included');
   await page.selectOption('[name="city"]',{label:'Mahikeng / Mmabatho'});

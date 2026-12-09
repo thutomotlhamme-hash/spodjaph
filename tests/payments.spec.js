@@ -133,6 +133,7 @@ test.describe('Book on WhatsApp: the second choice on every form', () => {
     // Incomplete (no start time / email): the browser blocks it and nothing is sent.
     await page.getByRole('button', { name: 'Book on WhatsApp' }).click();
     expect(await page.evaluate(() => window.__opened)).toHaveLength(0);
+    await page.locator('label[for="e-showtell"]').click();
     await page.fill('[name="event_time"]', '11:00');
     await page.fill('[name="contact_email"]', 'kagiso@example.com');
     await expect(page.locator('[data-total]')).toHaveText('R5,000'); // Show & Tell R3,500 + R1,500 closer to Mahikeng
