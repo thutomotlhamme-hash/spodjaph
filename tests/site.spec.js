@@ -27,11 +27,18 @@ test('events avenue switches mini-tabs and submits a structured request',async({
   await expect(page.getByText(/SPJ-TEST123/)).toBeVisible();
 });
 
-test('wedding lane exposes the three ceremony paths',async({page})=>{
+test('wedding lane: three packages, build your own, toggles and free travel on the Celebration',async({page})=>{
   await mockData(page);await page.goto('/weddings/');
-  await expect(page.getByRole('button',{name:'Intimate / short'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Traditional / Lobola'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Full wedding'})).toBeVisible();
+  for(const id of ['vow','celebration','legacy','custom'])await expect(page.locator(`label[for="w-${id}"]`)).toBeVisible();
+  await expect(page.locator('[data-total]')).toHaveText('R11,950');
+  await expect(page.locator('[data-toggle="drone"]')).toContainText('Included');
+  await page.selectOption('[name="city"]',{label:'Mahikeng / Mmabatho'});
+  await expect(page.locator('[data-total]')).toHaveText('R11,950');
+  await page.locator('label[for="w-vow"]').click();
+  await expect(page.locator('[data-total]')).toHaveText('R8,950'); // R7,450 + R1,500 closer to Mahikeng
+  await page.locator('label[for="w-custom"]').click();
+  await page.locator('[data-step="1"]').click();await page.locator('[data-step="1"]').click();
+  await expect(page.locator('[data-nudge]')).toContainText('The Vow');
 });
 
 test('grad page keeps live package and time flow',async({page})=>{

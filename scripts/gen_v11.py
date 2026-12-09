@@ -88,6 +88,12 @@ def page(body_page, title, description, active, main, scripts, preload=None):
 
 
 HD = "/assets/portfolio/hd/"
+WEB = "/assets/portfolio/web/"  # 1400px copies for page photos; HD stays for full-screen viewing
+
+
+def web(src):
+    return src.replace("/portfolio/hd/", "/portfolio/web/")
+
 SLIDES = {
     "home": ["_DSC2179.jpg", "_DSC0396copy(3).jpg", "_DSC0336copy(3).jpg", "IMG_7556(1).JPG"],
     "graduation": ["grad-house-1.jpg", "grad-house-5.jpg", "grad-house-8.jpg", "grad-house-10.jpg", "grad-house-7.jpg"],
@@ -105,8 +111,9 @@ WORK = {
 
 def hero(img, eyebrow, h1, lede, primary, secondary=None, pos="50% 28%", slides=None):
     if slides:
-        img = HD + slides[0]
-    data = f' data-slides="{"|".join(HD + x for x in slides)}"' if slides else ""
+        img = WEB + slides[0]
+    img = web(img)
+    data = f' data-slides="{"|".join(WEB + x for x in slides)}"' if slides else ""
     sec = f'<a class="s-btn s-btn-ghost" href="{secondary[0]}">{secondary[1]}</a>' if secondary else ""
     return f"""<section class="s-hero"{data}>
   <img src="{img}" alt="" fetchpriority="high" style="object-position:{pos}"/>
@@ -120,7 +127,7 @@ def hero(img, eyebrow, h1, lede, primary, secondary=None, pos="50% 28%", slides=
 
 
 def work(imgs, heading, link=("/book/", "Open The Book")):
-    figs = "".join(f'<figure class="s-photo"><img src="{src}" alt="Spodja PH photograph" loading="lazy" decoding="async"/></figure>' for src in imgs[:5])
+    figs = "".join(f'<figure class="s-photo"><img src="{web(src)}" alt="Spodja PH photograph" loading="lazy" decoding="async"/></figure>' for src in imgs[:5])
     return f"""<section class="s-bay" id="work">
   <div class="s-head s-rise"><div><span class="s-eyebrow">The work</span><h2 class="s-h2">{heading}</h2></div><a class="s-link" href="{link[0]}">{link[1]}</a></div>
   <div class="s-wrap s-work s-stagger">{figs}</div>
@@ -184,15 +191,137 @@ def choices(form, grad=False, quote=False):
     return form
 
 
+# ---------------------------------------------------------------- weddings booking
+# Proof shown next to the price. Add real items only; empty lists render nothing.
+REVIEWS = []  # e.g. dict(quote="…", name="Lerato & Tumi", event="Traditional wedding, Mahikeng", photo="/assets/…jpg")
+FILMS = []    # e.g. dict(src="/assets/films/…mp4", poster="/assets/…jpg", title="Ceremony film", place="Pretoria")
+FULL_GALLERY = ""  # link to one complete wedding gallery, e.g. "/gallery/?code=…"
+
+
+def rand(cents):
+    r = cents // 100
+    return ("−" if r < 0 else "") + "R" + f"{abs(r):,}"
+
+
+WEDDING_PACKAGES = [
+    dict(key="vow", name="The Vow", cents=745000, fit="A traditional day or a smaller wedding",
+         items=["6 hours", "300+ edited photos", "Full ceremony + speeches film", "Highlight reel"], includes=""),
+    dict(key="celebration", name="The Celebration", cents=1195000, fit="The full white wedding", badge="Most couples choose this",
+         items=["10 hours", "500+ edited photos", "Full ceremony + speeches film", "Highlight reel", "Drone",
+                "Free travel in Gauteng and North West"], includes="drone"),
+    dict(key="legacy", name="The Legacy", cents=1895000, fit="Traditional day and white wedding",
+         items=["Both days: 4 + 10 hours", "800+ edited photos", "Ceremony film and reel for each day", "Drone on both days",
+                "Pre-wedding shoot", "Premium photo book", "Free travel in Gauteng and North West"], includes="drone prewed book"),
+    dict(key="custom", name="Build your own", cents=495000, fit="A lobola day, or your own mix",
+         items=["4 hours", "200+ edited photos", "Full ceremony film", "Highlight reel"], includes=""),
+]
+# (id, title, note, cents, addon key, only for packages)
+WEDDING_TOGGLES = [
+    ("photos-only", "Photos only", "No video: drops the ceremony film and reel", -150000, "wedding-photos-only", "custom"),
+    ("drone", "Drone", "Aerial shots of the venue and the day", 230000, "wedding-drone", ""),
+    ("prewed", "Pre-wedding shoot", "Photos for your welcome board, prints and décor on the day", 150000, "wedding-prewedding-shoot", ""),
+    ("second", "Second photographer", "Two angles on every big moment", 250000, "wedding-second-photographer", ""),
+    ("film", "Highlight film, 3 to 5 minutes", "A cinematic story of the day, set to music", 250000, "wedding-highlight-film", ""),
+    ("book", "Premium photo book", "Printed and bound, delivered to your door", 239900, "wedding-premium-book", ""),
+]
+# Travel is free within about 60 km of Pretoria. Beyond that R5 per km for the round trip, rounded to R500;
+# anything closer to Mahikeng is a flat R1,500. Celebration and Legacy travel free. Distances are rough: check them.
+TRAVEL = [
+    ("Pretoria and Johannesburg: free", 0, ["Pretoria", "Centurion", "Midrand", "Johannesburg", "Sandton", "Randburg", "Roodepoort",
+                                              "Kempton Park", "Germiston", "Boksburg", "Benoni", "Soshanguve", "Mabopane", "Ga-Rankuwa",
+                                              "Hammanskraal", "Hartbeespoort", "Brits", "Bronkhorstspruit", "Cullinan"]),
+    ("A little further: R500", 50000, ["Soweto", "Krugersdorp", "Randfontein", "Springs", "Alberton", "Vereeniging", "Vanderbijlpark", "Rustenburg"]),
+    ("Further: R1,000", 100000, ["Potchefstroom", "Carletonville", "Fochville", "Sun City / Mogwase"]),
+    ("Closer to Mahikeng: R1,500", 150000, ["Mahikeng / Mmabatho", "Lichtenburg", "Zeerust", "Itsoseng", "Coligny", "Delareyville",
+                                            "Klerksdorp", "Orkney", "Stilfontein", "Vryburg", "Groot Marico"]),
+]
+
+
+def wedding_form():
+    cards = []
+    for i, p in enumerate(WEDDING_PACKAGES):
+        badge = f'<span class="w-badge">{p["badge"]}</span>' if p.get("badge") else ""
+        lis = "".join(f"<li>{x}</li>" for x in p["items"])
+        price = ("from " if p["key"] == "custom" else "") + rand(p["cents"])
+        cards.append(
+            f'<div class="package-pick w-pkg{" w-pkg-own" if p["key"] == "custom" else ""}">'
+            f'<input id="w-{p["key"]}" name="package_pick" type="radio" value="{p["name"]} · {rand(p["cents"])}"'
+            f' data-offer-key="wedding-{p["key"]}-2027" data-price-cents="{p["cents"]}" data-pkg="{p["key"]}"'
+            f' data-includes="{p["includes"]}"{" checked" if p["key"] == "celebration" else ""}/>'
+            f'<label for="w-{p["key"]}">{badge}<b>{p["name"]}</b><small>{p["fit"]}</small>'
+            f'<strong>{price}</strong><ul class="w-list">{lis}</ul></label></div>')
+    toggles = []
+    for tid, title, note, cents, key, only in WEDDING_TOGGLES:
+        toggles.append(
+            f'<label class="w-toggle" data-toggle="{tid}"{f" data-only={chr(34)}{only}{chr(34)}" if only else ""}>'
+            f'<input type="checkbox" name="coverage_needs" value="{title} · {rand(cents)}"'
+            f' data-addon-key="{key}" data-addon-price-cents="{cents}"/>'
+            f'<span class="w-switch" aria-hidden="true"></span>'
+            f'<span class="w-toggle-text"><b>{title}</b><small>{note}</small></span>'
+            f'<span class="w-toggle-price" data-price-label>{("+" if cents > 0 else "") + rand(cents)}</span></label>')
+    hours = "".join(f'<input type="checkbox" hidden name="coverage_needs" value="Extra hour ({n})" data-addon-key="wedding-extra-hour-{n}"'
+                    f' data-addon-price-cents="150000" data-extra-hour/>' for n in range(1, 5))
+    opts = "".join(f'<optgroup label="{g}">' + "".join(f'<option data-fee-cents="{fee}">{t}</option>' for t in towns) + "</optgroup>"
+                   for g, fee, towns in TRAVEL)
+    return f"""<form class="journey-form w-form" data-enquiry-form="" data-wedding-form="" data-service="weddings"><input name="service_type" type="hidden" value="weddings"/><input name="client_type" type="hidden" value="celebration"/><input name="budget_range" type="hidden" value="The Celebration · R11,950"/>
+<p class="w-promise"><b>Photos in 3 days. Film and reel in 7.</b> On every wedding.</p>
+<fieldset class="w-step"><legend><span>1</span> Pick your wedding</legend>
+<div class="package-picks w-pkgs">{"".join(cards)}</div>
+<p class="w-nudge" data-nudge hidden></p></fieldset>
+<fieldset class="w-step"><legend><span>2</span> Make it yours</legend>
+<div class="w-toggles">
+<div class="w-toggle w-stepper" data-toggle="hours"><span class="w-switch w-switch-n" aria-hidden="true" data-hours-badge>+0</span><span class="w-toggle-text"><b>Extra hours</b><small>R1,500 an hour</small></span><span class="w-step-btns"><button type="button" data-step="-1" aria-label="One hour less">−</button><output data-hours>0</output><button type="button" data-step="1" aria-label="One hour more">+</button></span></div>{hours}
+{"".join(toggles)}
+<label class="w-toggle" data-toggle="swap" data-only="legacy"><input type="checkbox" name="coverage_needs" value="Swap pre-wedding shoot for R1,500 print credit"/><span class="w-switch" aria-hidden="true"></span><span class="w-toggle-text"><b>Can't make a pre-wedding shoot?</b><small>Swap it for a R1,500 print credit</small></span><span class="w-toggle-price">Swap</span></label>
+<label class="w-toggle" data-toggle="prints"><input type="checkbox" name="coverage_needs" value="Prints from the pre-wedding shoot: welcome board / framed prints (price on WhatsApp)"/><span class="w-switch" aria-hidden="true"></span><span class="w-toggle-text"><b>Prints for the day</b><small>Welcome board, framed prints, signing board</small></span><span class="w-toggle-price">We'll quote</span></label>
+<label class="w-toggle w-free" data-toggle="usb"><input type="checkbox" name="coverage_needs" value="Keepsake USB (free)" checked/><span class="w-switch" aria-hidden="true"></span><span class="w-toggle-text"><b>Keepsake USB</b><small>All your photos and films in a gift box · worth R350</small></span><span class="w-toggle-price">FREE</span></label>
+</div></fieldset>
+<fieldset class="w-step"><legend><span>3</span> When and where</legend>
+<div class="field-grid"><div class="field"><label for="w-date">Wedding date</label><input id="w-date" name="shoot_date" required="" type="date"/></div>
+<div class="field"><label for="w-town">Town</label><select id="w-town" name="city" required=""><option value="" disabled selected>Choose the town</option>{opts}<optgroup label="Somewhere else"><option data-fee-cents="-1">Somewhere else</option></optgroup></select></div>
+<div class="field full"><label for="w-venue">Venue</label><input id="w-venue" name="venue" required="" placeholder="Venue name, or the family home's area"/></div></div>
+<input type="checkbox" hidden name="coverage_needs" value="" data-addon-key="" data-addon-price-cents="0" data-travel/>
+<p class="w-travel" data-travel-note>Choose the town to see travel.</p></fieldset>
+<fieldset class="w-step"><legend><span>4</span> Your details</legend>
+<div class="field-grid"><div class="field"><label for="w-name">Your name</label><input id="w-name" autocomplete="name" name="contact_name" required=""/></div><div class="field"><label for="w-phone">Phone</label><input id="w-phone" autocomplete="tel" inputmode="tel" name="contact_phone" required=""/></div><div class="field full"><label for="w-email">Email</label><input id="w-email" autocomplete="email" name="contact_email" required="" type="email"/></div><div class="field full"><label for="w-brief">Anything we should know?</label><textarea id="w-brief" name="brief" placeholder="Timing, the programme, family moments we must capture, venue rules."></textarea></div><div class="honeypot"><label>Website<input autocomplete="off" name="website" tabindex="-1"/></label></div></div></fieldset>
+<div class="w-total" aria-live="polite"><dl data-lines></dl><div class="w-total-row"><span>Total</span><strong data-total>R11,950</strong></div><p class="w-deposit"><b data-deposit>R2,988</b> secures your date (25%). Pay the rest in up to 3 instalments, settled two weeks before the day.</p></div>
+<div aria-live="polite" class="status"></div>
+<div class="s-choice"><button class="btn btn-dark" type="submit">Secure my date →</button><button class="s-btn s-btn-wa" type="button" data-whatsapp-book>Book on WhatsApp</button></div>
+<p class="s-choice-note">Pay by card, Apple Pay or Google Pay through Yoco. Prefer to chat first? Book on WhatsApp and we'll confirm your date and send a secure payment link.</p></form>"""
+
+
+def proof():
+    """Reviews and a full gallery link, next to the price. Shows nothing until there is something real to show."""
+    if not REVIEWS and not FULL_GALLERY:
+        return ""
+    def card(r):
+        img = f'<img src="{r["photo"]}" alt="" loading="lazy"/>' if r.get("photo") else ""
+        return (f'<figure class="w-review">{img}<blockquote>{html.escape(r["quote"])}</blockquote>'
+                f'<figcaption><b>{html.escape(r["name"])}</b> · {html.escape(r["event"])}</figcaption></figure>')
+    cards = "".join(card(r) for r in REVIEWS[:3])
+    link = f'<a class="s-link" href="{FULL_GALLERY}">See one whole wedding, every photo</a>' if FULL_GALLERY else ""
+    return f'<div class="w-proof">{cards}{link}</div>'
+
+
+def films():
+    items = "".join(
+        f'<figure class="w-film"><video src="{f["src"]}" poster="{f.get("poster", "")}" controls playsinline preload="none"></video>'
+        f'<figcaption><b>{html.escape(f["title"])}</b> · {html.escape(f["place"])}</figcaption></figure>' for f in FILMS)
+    return f"""<section class="s-bay" id="films">
+  <div class="s-head s-rise"><div><span class="s-eyebrow">Films</span><h2 class="s-h2">Watch a <em>real day.</em></h2></div><p>The full ceremony film comes with every wedding.</p></div>
+  <div class="s-wrap w-films">{items}</div>
+</section>"""
+
+
 # ---------------------------------------------------------------- lanes
 LANES = {
     "weddings": dict(
         title="Weddings | Spodja PH", eyebrow="Wedding Lane",
-        lede="Coverage for couples who want the day to feel like the day, not a checklist of poses.",
+        lede="Lobola, umembeso, traditional and white weddings, photographed and filmed as one family story.",
         hero="/assets/portfolio/hd/wedding-lane-1.jpg", pos="50% 30%",
         work_h="Every part of the day.",
-        book_h="Build your <em>coverage.</em>",
-        book_p="Choose the kind of wedding, pick a package and add what you need.",
+        book_h="Choose your <em>wedding.</em>",
+        book_p="Three packages, or build your own from R4,950. Every wedding comes with the full ceremony film, a highlight reel and a free Keepsake USB.",
     ),
     "events": dict(
         title="Events | Spodja PH", eyebrow="Events Avenue",
@@ -223,7 +352,7 @@ LANES = {
 out = {}
 for slug, cfg in LANES.items():
     s = read(f"{slug}/index.html")
-    form = choices(dedupe_picks(extract(r"<form\b.*?</form>", s, f"{slug} form")), quote=slug == "brands")
+    form = wedding_form() if slug == "weddings" else choices(dedupe_picks(extract(r"<form\b.*?</form>", s, f"{slug} form")), quote=slug == "brands")
     desc = re.search(r'<meta content="([^"]*)" name="description"', s)
     desc = desc.group(1) if desc else cfg["lede"]
     imgs = list(dict.fromkeys(re.findall(r'src="(/assets/portfolio/[^"]+)"', s)))
@@ -234,13 +363,14 @@ for slug, cfg in LANES.items():
         work(imgs, cfg["work_h"]),
         f"""<section class="s-book" id="book">
   <div class="s-head"><div><span class="s-eyebrow">Book</span><h2 class="s-h2">{cfg['book_h']}</h2></div><p>{cfg['book_p']}</p></div>
-  <div class="s-book-card">
+  {proof() if slug == "weddings" else ""}
+  <div class="s-book-card{' w-card' if slug == 'weddings' else ''}">
 {form}
   </div>
 </section>""",
-    ])
+    ] + ([films()] if slug == "weddings" and FILMS else []))
     out[f"{slug}/index.html"] = page(slug, cfg["title"], desc, f"/{slug}/", main,
-                                     ["/assets/site.js", "/assets/lane.js", "/assets/whatsapp-launch.js", "/assets/v11.js"], HD + SLIDES[slug][0])
+                                     ["/assets/site.js", "/assets/wedding.js" if slug == "weddings" else "/assets/lane.js", "/assets/whatsapp-launch.js", "/assets/v11.js"], WEB + SLIDES[slug][0])
 
 # ---------------------------------------------------------------- graduation
 s = read("graduation/index.html")

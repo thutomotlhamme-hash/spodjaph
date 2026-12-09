@@ -510,3 +510,70 @@ a.s-tile:hover img { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(74,
 
 /* One shared line under a package group instead of repeating it on every card */
 .s-picks-note{margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--ash)}
+
+/* ---- Wedding booking: package cards, toggles and a live total ---- */
+.w-card { width: min(980px, 100%); }
+.w-form fieldset.w-step { border: 0; padding: 0; margin: 0 0 30px; min-width: 0; }
+.w-form legend { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: clamp(20px, 2.4vw, 26px); color: var(--graphite); margin-bottom: 14px; padding: 0; }
+.w-form legend span { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent); border-radius: 50%; font: 600 13px/1 var(--sans); color: var(--accent); }
+.w-promise { margin: 0 0 22px; padding: 12px 16px; border: 1px solid var(--mist); border-radius: 12px; background: var(--linen); color: var(--charcoal); font-size: 14px; }
+.w-promise b { color: var(--graphite); }
+.w-pkgs { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.w-pkg label { position: relative; padding-top: 24px; }
+.w-pkg label b { font-family: var(--serif); font-weight: 500; font-size: 21px; color: var(--graphite); }
+.w-pkg label small { color: var(--ash); font-size: 13px; }
+.w-pkg label strong { font: 600 22px/1.2 var(--sans); color: var(--graphite); margin-top: 4px; }
+.w-pkg-own label { border-style: dashed; }
+.w-badge { position: absolute; top: -11px; left: 16px; background: var(--dusk); color: #fff; font: 600 11px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; }
+.w-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; font-size: 13.5px; color: var(--charcoal); }
+.w-list li { padding-left: 18px; position: relative; }
+.w-list li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.w-nudge { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent-wash); font-size: 14px; color: var(--graphite); }
+.w-nudge button { margin-left: 8px; border: 1px solid var(--twilight); background: var(--dusk); color: #fff; border-radius: 8px; padding: 6px 12px; font: 600 13px var(--sans); cursor: pointer; }
+.w-toggles { display: grid; gap: 8px; }
+.w-toggle { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--mist); border-radius: 12px; background: var(--paper); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.w-toggle[hidden] { display: none; }
+.w-toggle:hover { border-color: var(--fog); }
+.w-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.w-toggle-text { display: grid; gap: 2px; min-width: 0; }
+.w-toggle-text b { font: 600 15px/1.3 var(--sans); color: var(--graphite); }
+.w-toggle-text small { font-size: 13px; color: var(--ash); line-height: 1.4; }
+.w-toggle-price { font: 600 14px var(--sans); color: var(--graphite); white-space: nowrap; }
+.w-switch { position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--mist); transition: background .2s; flex: none; }
+.w-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+.w-toggle input:checked ~ .w-switch, .w-toggle.is-included .w-switch, .w-toggle.is-on .w-switch-n { background: var(--dusk); }
+.w-toggle input:checked ~ .w-switch::after, .w-toggle.is-included .w-switch::after { transform: translateX(18px); }
+.w-toggle input:focus-visible ~ .w-switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+.w-toggle:has(input:checked), .w-toggle.is-included, .w-toggle.is-on { border-color: var(--twilight); }
+.w-toggle.is-included { cursor: default; background: var(--linen); }
+.w-toggle.is-included .w-toggle-price { color: var(--accent); }
+.w-toggle.is-swapped { opacity: .55; }
+.w-switch-n { display: grid; place-items: center; font: 600 12px var(--sans); color: #fff; background: var(--fog); }
+.w-switch-n::after { display: none; }
+.w-stepper { cursor: default; }
+.w-step-btns { display: flex; align-items: center; gap: 6px; }
+.w-step-btns button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--twilight); background: var(--paper); font: 600 18px/1 var(--sans); color: var(--graphite); cursor: pointer; }
+.w-step-btns output { min-width: 22px; text-align: center; font: 600 15px var(--sans); }
+.w-free .w-toggle-price { color: var(--accent); letter-spacing: .05em; }
+.w-travel { margin: 10px 0 0; font-size: 14px; color: var(--charcoal); }
+.w-form select { width: 100%; }
+.w-total { margin: 6px 0 18px; padding: 18px 20px; border-radius: 12px; background: var(--linen); border: 1px solid var(--mist); }
+.w-total dl { margin: 0 0 10px; display: grid; gap: 6px; }
+.w-total dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--charcoal); }
+.w-total dd { margin: 0; white-space: nowrap; }
+.w-total-row { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--mist); font: 600 15px var(--sans); color: var(--graphite); }
+.w-total-row strong { font-size: 26px; }
+.w-deposit { margin: 10px 0 0; font-size: 14px; color: var(--charcoal); }
+.w-proof { width: min(980px, 100%); margin: 0 auto 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.w-review { margin: 0; padding: 18px; border: 1px solid var(--mist); border-radius: 12px; background: var(--paper); display: grid; gap: 10px; }
+.w-review img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.w-review blockquote { margin: 0; font-family: var(--serif); font-size: 17px; color: var(--graphite); }
+.w-review figcaption { font-size: 13px; color: var(--ash); }
+.w-films { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.w-film { margin: 0; }
+.w-film video { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 16/9; }
+.w-film figcaption { margin-top: 8px; font-size: 13px; color: var(--ash); }
+@media (max-width: 560px) {
+  .w-toggle { grid-template-columns: auto 1fr; }
+  .w-toggle-price, .w-step-btns { grid-column: 2; justify-self: start; }
+}
