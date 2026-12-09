@@ -280,7 +280,6 @@ BOOKINGS = {
         hours=dict(cents=120000, max=4, key="event-extra-hour"),
         toggles=[
             dict(id="drone", title="Drone", note="Aerial shots of the arrival and the venue", cents=230000, key="event-drone"),
-            dict(id="second", title="Second photographer", note="Two angles on every big moment", cents=250000, key="event-second-photographer"),
             dict(id="book", title="Premium photo book", note="Printed and bound, delivered to your door", cents=239900, key="event-premium-book"),
             PRINTS, USB,
         ],
